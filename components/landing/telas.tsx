@@ -1,20 +1,7 @@
 "use client";
 
-import { useEffect, useState, type CSSProperties } from "react";
 import Image from "next/image";
-import {
-  Bell,
-  Check,
-  Columns3,
-  FileText,
-  FolderArchive,
-  Radar,
-  Search,
-  ThumbsDown,
-  TrendingUp,
-  TriangleAlert,
-  Users,
-} from "lucide-react";
+import { Bell, Check, Columns3, FileText, FolderArchive, Radar, Search, TrendingUp, TriangleAlert, Users } from "lucide-react";
 import "./telas.css";
 
 /** Trechos fiéis da interface do sistema, com dados de exemplo, para a página pública. */
@@ -28,262 +15,106 @@ const LINHAS_RADAR = [
   { nota: 69, objeto: "Manutenção de impressoras", orgao: "Câmara de Macaé · RJ", valor: 12900, prazo: "Em 6 dias" },
 ];
 
-const SEMANAS = [3, 5, 4, 7, 6, 9];
+function BarraJanela({ titulo }: { titulo: string }) {
+  return (
+    <div className="lp-janelaBarra" aria-hidden="true">
+      <Image src="/raposa.svg" alt="" width={16} height={16} unoptimized />
+      <span>FoxLicita</span>
+      <b>{titulo}</b>
+    </div>
+  );
+}
 
-/** O painel do Radar inteiro, como o dono vê às 7h. */
+function ListaRadar() {
+  return (
+    <ul className="lp-radarLista">
+      {LINHAS_RADAR.map((l) => (
+        <li key={l.objeto} className={l.quente ? "lp-radarQuente" : undefined} data-aparece>
+          <span className="lp-radarNota">{l.nota}</span>
+          <span className="lp-radarObjeto">
+            <b>{l.objeto}</b>
+            <small>{l.orgao}</small>
+          </span>
+          <span className="lp-radarValor">{real.format(l.valor)}</span>
+          <span className="lp-radarPrazo">{l.prazo}</span>
+        </li>
+      ))}
+    </ul>
+  );
+}
+
+/** O Radar inteiro, como o dono vê às 7h: menu, três números e a lista do dia. */
 export function PainelSistema() {
   return (
-    <div data-ui className="lp-painel">
+    <div data-ui className="lp-janela lp-painel">
       <aside className="lp-painelLado" aria-hidden="true">
         <p className="lp-painelMarca">
-          <Image src="/raposa.svg" alt="" width={16} height={16} unoptimized loading="eager" /> FoxLicita
+          <Image src="/raposa.svg" alt="" width={18} height={18} unoptimized loading="eager" /> FoxLicita
         </p>
         <ul>
           <li className="lp-painelAtivo">
-            <Radar size={14} /> Radar
+            <Radar size={15} /> Radar
           </li>
           <li>
-            <Columns3 size={14} /> Pipeline
+            <Columns3 size={15} /> Pipeline
           </li>
           <li>
-            <FileText size={14} /> Propostas
+            <FileText size={15} /> Propostas
           </li>
           <li>
-            <TrendingUp size={14} /> Resultados
+            <TrendingUp size={15} /> Resultados
           </li>
           <li>
-            <FolderArchive size={14} /> Acervo
+            <FolderArchive size={15} /> Acervo
           </li>
           <li>
-            <Users size={14} /> Equipe
+            <Users size={15} /> Equipe
           </li>
         </ul>
       </aside>
       <div className="lp-painelMiolo">
         <div className="lp-painelTopo" aria-hidden="true">
           <span className="lp-painelBusca">
-            <Search size={13} /> Buscar no Radar
+            <Search size={14} /> Buscar no Radar
           </span>
           <span className="lp-painelEmpresa">Papelaria Central</span>
-          <Bell size={15} />
+          <Bell size={16} />
         </div>
         <dl className="lp-painelNumeros">
-          <div>
+          <div data-aparece>
             <dt>Novas do seu ramo</dt>
             <dd data-conta="42">42</dd>
           </div>
-          <div>
+          <div data-aparece>
             <dt>Fecham em 48 h</dt>
             <dd data-conta="6">6</dd>
           </div>
-          <div className="lp-painelNumeroQuente">
+          <div className="lp-painelNumeroQuente" data-aparece>
             <dt>Propostas prontas</dt>
             <dd data-conta="3">3</dd>
           </div>
         </dl>
-        <div className="lp-painelGrade">
-          <section className="lp-painelBloco" aria-label="Radar de hoje">
-            <p className="lp-painelTitulo">Radar de hoje</p>
-            <ul className="lp-painelLista">
-              {LINHAS_RADAR.map((l) => (
-                <li key={l.objeto} className={l.quente ? "lp-painelLinhaQuente" : undefined}>
-                  <span className="lp-painelNota">{l.nota}</span>
-                  <span className="lp-painelObjeto">
-                    <b>{l.objeto}</b>
-                    <small>{l.orgao}</small>
-                  </span>
-                  <span className="lp-painelValor">{real.format(l.valor)}</span>
-                  <span className="lp-painelPrazo">{l.prazo}</span>
-                </li>
-              ))}
-            </ul>
-          </section>
-          <section className="lp-painelBloco lp-painelLateral" aria-label="Propostas por semana e atividade">
-            <p className="lp-painelTitulo">Propostas por semana</p>
-            <div className="lp-barras" aria-hidden="true">
-              {SEMANAS.map((v, i) => (
-                <span key={i} style={{ height: `${(v / 9) * 100}%`, "--i": i } as CSSProperties} className={i === SEMANAS.length - 1 ? "lp-barraQuente" : undefined} />
-              ))}
-            </div>
-            <ul className="lp-atividade">
-              <li>
-                <time>07:12</time> Proposta pronta: toner e papel A4
-              </li>
-              <li>
-                <time>07:00</time> 42 novas do seu ramo
-              </li>
-              <li>
-                <time>Ontem</time> Dono aprovou: notebooks
-              </li>
-            </ul>
-          </section>
-        </div>
+        <section aria-label="Radar de hoje">
+          <p className="lp-painelTitulo">Radar de hoje</p>
+          <ListaRadar />
+        </section>
       </div>
     </div>
   );
 }
 
-export function MensagemZap() {
+/** Primeiro passo: a lista que chega às 7h. */
+export function TelaRadar() {
   return (
-    <div data-ui className="lp-tela lp-zap">
-      <p className="lp-zapDe">FoxLicita Pro · WhatsApp</p>
-      <div className="lp-zapBalao">
-        <p>Proposta pronta para revisão: toner e papel A4, {real.format(9450)}.</p>
-        <span className="lp-zapHora">07:12</span>
-      </div>
-      <div className="lp-zapBotoes" aria-hidden="true">
-        <span>Aprovar</span>
-        <span>Ver proposta</span>
-      </div>
-    </div>
-  );
-}
-
-export function SeloVeredito() {
-  return (
-    <div data-ui className="lp-tela lp-seloVeredito">
-      <span className="lp-veredito lp-vale">Vale</span>
-      <span>
-        Sobra <b>{real.format(3760)}</b>
-        <small>20% de margem</small>
-      </span>
-    </div>
-  );
-}
-
-export function SeloPrazo() {
-  return (
-    <div data-ui className="lp-tela lp-seloPrazo">
-      <TriangleAlert size={16} aria-hidden="true" />
-      <span>
-        <b>Fecha em 2 h</b>
-        <small>Material de limpeza · sem proposta</small>
-      </span>
-    </div>
-  );
-}
-
-export function FichaEdital() {
-  return (
-    <ul data-ui className="lp-tela lp-ficha">
-      <li>
-        <Check className="lp-ok" size={16} aria-label="Atende" /> Certidões federais e FGTS
-      </li>
-      <li>
-        <Check className="lp-ok" size={16} aria-label="Atende" /> Entrega em até 15 dias
-      </li>
-      <li>
-        <TriangleAlert className="lp-atencao" size={16} aria-label="Falta" /> Atestado de fornecimento
-      </li>
-    </ul>
-  );
-}
-
-export function FontesConsultadas() {
-  const fontes: { nome: string; ativa?: boolean }[] = [
-    { nome: "PNCP", ativa: true },
-    { nome: "Diários oficiais", ativa: true },
-    { nome: "Portais de compras dos estados", ativa: true },
-    { nome: "Sites de prefeituras", ativa: true },
-  ];
-  return (
-    <ul data-ui className="lp-tela lp-fontes">
-      {fontes.map((f) => (
-        <li key={f.nome}>
-          <span className="lp-fonteLuz" aria-hidden="true" />
-          {f.nome}
-          <small>lida às 7h</small>
-        </li>
-      ))}
-    </ul>
-  );
-}
-
-/** Contagem regressiva de verdade: começa em 2 h quando a página abre. */
-export function ContagemPrazo() {
-  const [restante, setRestante] = useState(2 * 60 * 60);
-  useEffect(() => {
-    const inicio = Date.now();
-    const id = window.setInterval(() => {
-      setRestante(Math.max(0, 2 * 60 * 60 - Math.floor((Date.now() - inicio) / 1000)));
-    }, 1000);
-    return () => window.clearInterval(id);
-  }, []);
-  const h = String(Math.floor(restante / 3600)).padStart(2, "0");
-  const m = String(Math.floor((restante % 3600) / 60)).padStart(2, "0");
-  const s = String(restante % 60).padStart(2, "0");
-  return (
-    <div data-ui className="lp-tela lp-contagem">
-      <p className="lp-contagemRotulo">Material de limpeza · Pref. de Maricá</p>
-      <p className="lp-contagemRelogio" aria-label={`Fecha em ${h} horas e ${m} minutos`}>
-        {h}:{m}:<span>{s}</span>
-      </p>
-      <div className="lp-contagemAcoes">
-        <span className="lp-prazo">Sem proposta</span>
-        <span className="lp-polegar">
-          <ThumbsDown size={14} aria-hidden="true" /> Não gostei
-        </span>
+    <div data-ui className="lp-janela lp-telaRadar">
+      <BarraJanela titulo="Radar de hoje" />
+      <div className="lp-janelaCorpo">
+        <p className="lp-telaResumo" data-aparece>
+          <b data-conta="42">42</b> novas do seu ramo, ordenadas pela nota de 0 a 100
+        </p>
+        <ListaRadar />
       </div>
     </div>
-  );
-}
-
-export function ResumoResultados() {
-  const meses = [
-    { mes: "Set", disputadas: 6, ganhas: 1 },
-    { mes: "Out", disputadas: 9, ganhas: 2 },
-    { mes: "Nov", disputadas: 11, ganhas: 3 },
-  ];
-  return (
-    <div data-ui className="lp-tela lp-resultado">
-      <div className="lp-resultadoBarras" aria-hidden="true">
-        {meses.map((m) => (
-          <div key={m.mes}>
-            <span className="lp-resultadoPar">
-              <i style={{ height: `${(m.disputadas / 11) * 100}%` }} />
-              <i className="lp-barraQuente" style={{ height: `${(m.ganhas / 11) * 100}%` }} />
-            </span>
-            <small>{m.mes}</small>
-          </div>
-        ))}
-      </div>
-      <dl>
-        <div>
-          <dt>Ganhas em novembro</dt>
-          <dd data-conta="3" data-sufixo=" de 11">3 de 11</dd>
-        </div>
-        <div>
-          <dt>A receber</dt>
-          <dd className="lp-resultadoQuente" data-conta="41300" data-moeda>
-            {real.format(41300)}
-          </dd>
-        </div>
-      </dl>
-    </div>
-  );
-}
-
-export function MinhasEmpresas() {
-  const empresas: { nome: string; linha: string; ativa?: boolean }[] = [
-    { nome: "Papelaria Central", linha: "2 fecham hoje · 4 em disputa", ativa: true },
-    { nome: "Rede Norte Informática", linha: "1 proposta para aprovar" },
-    { nome: "Manutenção Sul", linha: "3 novas do ramo" },
-    { nome: "Gráfica Duque", linha: "Meta da semana: 6 de 8" },
-  ];
-  return (
-    <ul data-ui className="lp-tela lp-empresas">
-      {empresas.map((e) => (
-        <li key={e.nome} className={e.ativa ? "lp-empresaAtiva" : undefined}>
-          <span className="lp-empresaInicial" aria-hidden="true">
-            {e.nome.charAt(0)}
-          </span>
-          <span>
-            <b>{e.nome}</b>
-            <small>{e.linha}</small>
-          </span>
-        </li>
-      ))}
-    </ul>
   );
 }
 
@@ -299,55 +130,149 @@ export function contaDoExemplo(custo: number) {
   return { comissao, sobra, margem, minimo, vale: margem >= MARGEM_MINIMA };
 }
 
-/** A conta que o sistema faz em cada licitação, com o custo na mão de quem visita. */
+/** Segundo passo: a conta que o sistema faz em cada licitação, com o custo na mão de quem visita. */
 export function ContaVale({ custo, aoMudar }: { custo: number; aoMudar: (custo: number) => void }) {
   const c = contaDoExemplo(custo);
   const proporcao = Math.max(0, Math.min(1, c.sobra / VALOR_EXEMPLO / 0.3));
   return (
-    <div data-ui className="lp-tela lp-conta">
-      <div className="lp-contaCabeca">
-        <p>
-          Notebooks para a Secretaria de Educação
-          <small>Dispensa · valor da licitação {real.format(VALOR_EXEMPLO)}</small>
-        </p>
-        <span className={`lp-veredito ${c.vale ? "lp-vale" : "lp-naoVale"}`} aria-live="polite">
-          {c.vale ? "Vale" : "Não vale"}
+    <div data-ui className="lp-janela lp-conta">
+      <BarraJanela titulo="Vale ou não vale?" />
+      <div className="lp-janelaCorpo">
+        <div className="lp-contaCabeca" data-aparece>
+          <p>
+            Notebooks para a Secretaria de Educação
+            <small>Dispensa · valor da licitação {real.format(VALOR_EXEMPLO)}</small>
+          </p>
+          <span className={`lp-veredito ${c.vale ? "lp-vale" : "lp-naoVale"}`} aria-live="polite">
+            {c.vale ? "Vale" : "Não vale"}
+          </span>
+        </div>
+        <div className="lp-faixa" data-aparece>
+          <label htmlFor="custo-exemplo">
+            Arraste o seu custo <b>{real.format(custo)}</b>
+          </label>
+          <input
+            id="custo-exemplo"
+            type="range"
+            min={8000}
+            max={19000}
+            step={100}
+            value={custo}
+            onChange={(e) => aoMudar(Number(e.target.value))}
+          />
+        </div>
+        <div className="lp-contaMedidor" aria-hidden="true" data-aparece>
+          <span style={{ width: `${proporcao * 100}%` }} className={c.vale ? undefined : "lp-medidorRuim"} />
+          <i style={{ left: `${(MARGEM_MINIMA / 0.3) * 100}%` }} />
+        </div>
+        <dl className="lp-contaLinhas">
+          <div data-aparece>
+            <dt>Comissão de quem opera (10%)</dt>
+            <dd>{real.format(c.comissao)}</dd>
+          </div>
+          <div className="lp-contaForte" data-aparece>
+            <dt>{c.sobra >= 0 ? "Sobra" : "Prejuízo"}</dt>
+            <dd>
+              {real.format(Math.abs(c.sobra))} · {Math.round(c.margem * 100)}%
+            </dd>
+          </div>
+          <div data-aparece>
+            <dt>Preço mínimo sem prejuízo</dt>
+            <dd>{real.format(c.minimo)}</dd>
+          </div>
+        </dl>
+      </div>
+    </div>
+  );
+}
+
+/** Terceiro passo: a proposta chega no WhatsApp e o dono aprova com um toque. */
+export function TelaZap() {
+  return (
+    <div data-ui className="lp-janela lp-zap">
+      <div className="lp-zapTopo" aria-hidden="true">
+        <Image src="/raposa.svg" alt="" width={20} height={20} unoptimized />
+        <span>
+          <b>FoxLicita Pro</b>
+          <small>WhatsApp</small>
         </span>
       </div>
-      <div className="lp-faixa">
-        <label htmlFor="custo-exemplo">
-          Seu custo <b>{real.format(custo)}</b>
-        </label>
-        <input
-          id="custo-exemplo"
-          type="range"
-          min={8000}
-          max={19000}
-          step={100}
-          value={custo}
-          onChange={(e) => aoMudar(Number(e.target.value))}
-        />
+      <div className="lp-zapConversa">
+        <div className="lp-zapBalao" data-aparece>
+          <p>
+            Bom dia! Proposta pronta para revisão: <b>toner e papel A4</b>, {real.format(9450)}.
+          </p>
+          <span className="lp-zapHora">07:12</span>
+        </div>
+        <div className="lp-zapBotoes" aria-hidden="true" data-aparece>
+          <span className="lp-zapAprovar">Aprovar</span>
+          <span>Ver proposta</span>
+        </div>
+        <div className="lp-zapBalao lp-zapResposta" data-aparece>
+          <p>
+            <Check size={15} aria-hidden="true" /> Aprovada. O Pipeline já acompanha o prazo.
+          </p>
+          <span className="lp-zapHora">07:13</span>
+        </div>
       </div>
-      <div className="lp-contaMedidor" aria-hidden="true">
-        <span style={{ width: `${proporcao * 100}%` }} className={c.vale ? undefined : "lp-medidorRuim"} />
-        <i style={{ left: `${(MARGEM_MINIMA / 0.3) * 100}%` }} />
+    </div>
+  );
+}
+
+/** Para a empresa: o que o edital pede, o que já tem e o que falta. */
+export function TelaFicha() {
+  return (
+    <div data-ui className="lp-janela lp-ficha">
+      <BarraJanela titulo="Ficha do edital" />
+      <div className="lp-janelaCorpo">
+        <p className="lp-telaResumo">
+          <b>Toner e papel A4</b> · Pref. de Niterói
+        </p>
+        <ul>
+          <li data-aparece>
+            <Check className="lp-ok" size={18} aria-label="Atende" /> Certidões federais e FGTS
+            <small>já no acervo</small>
+          </li>
+          <li data-aparece>
+            <Check className="lp-ok" size={18} aria-label="Atende" /> Entrega em até 15 dias
+            <small>cabe no seu prazo</small>
+          </li>
+          <li data-aparece>
+            <TriangleAlert className="lp-atencao" size={18} aria-label="Falta" /> Atestado de fornecimento
+            <small>falta anexar</small>
+          </li>
+        </ul>
       </div>
-      <dl className="lp-contaLinhas">
-        <div>
-          <dt>Comissão de quem opera (10%)</dt>
-          <dd>{real.format(c.comissao)}</dd>
-        </div>
-        <div className="lp-contaForte">
-          <dt>{c.sobra >= 0 ? "Sobra" : "Prejuízo"}</dt>
-          <dd>
-            {real.format(Math.abs(c.sobra))} · {Math.round(c.margem * 100)}%
-          </dd>
-        </div>
-        <div>
-          <dt>Preço mínimo sem prejuízo</dt>
-          <dd>{real.format(c.minimo)}</dd>
-        </div>
-      </dl>
+    </div>
+  );
+}
+
+/** Para o consultor: todos os CNPJs da carteira num login. */
+export function TelaEmpresas() {
+  const empresas: { nome: string; linha: string; ativa?: boolean }[] = [
+    { nome: "Papelaria Central", linha: "2 fecham hoje · 4 em disputa", ativa: true },
+    { nome: "Rede Norte Informática", linha: "1 proposta para aprovar" },
+    { nome: "Manutenção Sul", linha: "3 novas do ramo" },
+    { nome: "Gráfica Duque", linha: "Meta da semana: 6 de 8" },
+  ];
+  return (
+    <div data-ui className="lp-janela lp-empresas">
+      <BarraJanela titulo="Minhas empresas" />
+      <div className="lp-janelaCorpo">
+        <ul>
+          {empresas.map((e) => (
+            <li key={e.nome} className={e.ativa ? "lp-empresaAtiva" : undefined} data-aparece>
+              <span className="lp-empresaInicial" aria-hidden="true">
+                {e.nome.charAt(0)}
+              </span>
+              <span>
+                <b>{e.nome}</b>
+                <small>{e.linha}</small>
+              </span>
+            </li>
+          ))}
+        </ul>
+      </div>
     </div>
   );
 }

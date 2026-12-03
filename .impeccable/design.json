@@ -1,60 +1,156 @@
 {
   "schemaVersion": 2,
-  "generatedAt": "2026-12-03T23:30:00-03:00",
+  "generatedAt": "2026-12-03T23:59:00-03:00",
   "title": "Design System: FoxLicita Pro, página pública",
   "extensions": {
     "colorMeta": {
       "fox-orange": {
         "role": "primary",
         "displayName": "Laranja Fox",
-        "tonalRamp": ["#140800", "#1a100a", "#24140b", "#2c1806", "#3a1d0a", "#5a3013", "#6e330a", "#6e3c10", "#b5560a", "#f57e11", "#ff8a24", "#ff9638", "#ffa04a", "#ffab5c", "#ffc069", "#ffd2a6", "#fff3e6"]
+        "tonalRamp": [
+          "#1d0f04",
+          "#7a3800",
+          "#8a3f00",
+          "#a24a00",
+          "#c85f00",
+          "#f57e11",
+          "#ff8f2e",
+          "#ffa04a"
+        ]
       },
-      "night": {
+      "cream": {
         "role": "neutral",
-        "displayName": "Noite quente",
-        "tonalRamp": ["#080504", "#090605", "#0a0705", "#0b0705", "#0c0806", "#0d0806", "#0d0906", "#0e0a07", "#100a07", "#110a06", "#110a07", "#120a06", "#120b07", "#120c08", "#130b07", "#130c08", "#140b06", "#150b06", "#150d08", "#170e08", "#1c1410", "#1d1510", "#2a1d15", "#3a2a20", "#3b2617", "#3d2a1e", "#6b4a34"]
+        "displayName": "Creme quente",
+        "tonalRamp": [
+          "#ffffff",
+          "#fffdfa",
+          "#fbf6ef",
+          "#f7efe3",
+          "#f3e8d8",
+          "#ecdfcc",
+          "#dcc9ae"
+        ]
+      },
+      "peach": {
+        "role": "neutral",
+        "displayName": "Pêssego",
+        "tonalRamp": [
+          "#fde4c7",
+          "#f4c999"
+        ]
       },
       "ink": {
         "role": "neutral",
         "displayName": "Tinta",
-        "tonalRamp": ["#ffffff", "#f7f1ea", "#f3dfcc", "#ecd6c2", "#b9ab9e", "#a39689", "#8f8173", "#6f6256", "#0a0a0a"]
+        "tonalRamp": [
+          "#2b1c12",
+          "#4d3926",
+          "#6b5848",
+          "#8a7767"
+        ]
       },
       "ok": {
         "role": "semantic",
         "displayName": "Vale",
-        "tonalRamp": ["#12351f", "#15332a", "#1f3a2d", "#5fd08f", "#6be39b", "#7fd6a8", "#9fc5b4"]
+        "tonalRamp": [
+          "#d9f2e1",
+          "#3fae6b",
+          "#2f9a5d",
+          "#14602f"
+        ]
       },
       "alert": {
         "role": "semantic",
         "displayName": "Prazo",
-        "tonalRamp": ["#3a1410", "#5a2418", "#ff7a66", "#ff9d8a", "#ffb3a3"]
+        "tonalRamp": [
+          "#fde0d9",
+          "#d2452c",
+          "#9c2d17"
+        ]
       }
     },
     "typographyMeta": {
-      "display": { "displayName": "Título principal", "purpose": "Só o h1 do topo; primeira linha clara, segunda laranja, sobe linha a linha ao carregar." },
-      "heading": { "displayName": "Título de seção", "purpose": "Duas linhas, a segunda em laranja, peso 500." },
-      "title": { "displayName": "Título de bloco", "purpose": "Linhas alternadas, chamada final e cartão grande do bento." },
-      "card-title": { "displayName": "Título de cartão", "purpose": "Cartões do bento, passos e planos." },
-      "lead": { "displayName": "Apoio", "purpose": "Frase sob o título." },
-      "body": { "displayName": "Texto", "purpose": "Texto corrido e controles." },
-      "small": { "displayName": "Nota", "purpose": "Legendas, notas e rótulos de campo." },
-      "micro": { "displayName": "Miúdo", "purpose": "Só dentro dos fragmentos do sistema." }
+      "display": {
+        "displayName": "Título principal",
+        "purpose": "Só o h1 do topo; primeira linha clara, segunda laranja, sobe linha a linha ao carregar."
+      },
+      "heading": {
+        "displayName": "Título de seção",
+        "purpose": "Duas linhas, a segunda em laranja, peso 500."
+      },
+      "title": {
+        "displayName": "Título de bloco",
+        "purpose": "Linhas alternadas, chamada final e cartão grande do bento."
+      },
+      "card-title": {
+        "displayName": "Título de cartão",
+        "purpose": "Cartões do bento, passos e planos."
+      },
+      "lead": {
+        "displayName": "Apoio",
+        "purpose": "Frase sob o título."
+      },
+      "body": {
+        "displayName": "Texto",
+        "purpose": "Texto corrido e controles."
+      },
+      "small": {
+        "displayName": "Nota",
+        "purpose": "Legendas, notas e rótulos de campo."
+      },
+      "micro": {
+        "displayName": "Miúdo",
+        "purpose": "Só dentro dos fragmentos do sistema."
+      }
     },
     "shadows": [
-      { "name": "flutua", "value": "drop-shadow(0 24px 30px rgb(0 0 0 / 0.65))", "purpose": "Só os cartões soltos em volta do painel no topo." },
-      { "name": "luz-baixo", "value": "radial-gradient na borda de baixo em #f57e11 com opacidade baixa", "purpose": "Cartões acesos por baixo." }
+      {
+        "name": "janela",
+        "value": "0 40px 80px -40px rgb(90 50 15 / 0.45)",
+        "purpose": "Só as janelas de app, que flutuam sobre o pêssego."
+      }
     ],
     "motion": [
-      { "name": "ease-out", "value": "cubic-bezier(0.22, 1, 0.36, 1)", "purpose": "Transições de estado." },
-      { "name": "ease-expo", "value": "cubic-bezier(0.16, 1, 0.3, 1)", "purpose": "Título que sobe, facho que desce, entradas." },
-      { "name": "palco-scrub", "value": "rotateX 18deg → 0, scale 0.94 → 1, ligado à rolagem, só acima de 1180px", "purpose": "Momento principal da página." },
-      { "name": "passos", "value": "linha scaleX 0 → 1 ligada à rolagem; cada passo acende ao ser alcançado", "purpose": "Sequência dos quatro passos." },
-      { "name": "entrada", "value": "y 24 → 0, opacidade 0.45 → 1, uma vez, a 88% da tela", "purpose": "Seções abaixo do topo." }
+      {
+        "name": "ease-out",
+        "value": "cubic-bezier(0.22, 1, 0.36, 1)",
+        "purpose": "Transições de estado."
+      },
+      {
+        "name": "ease-expo",
+        "value": "cubic-bezier(0.16, 1, 0.3, 1)",
+        "purpose": "Títulos, janelas e entradas."
+      },
+      {
+        "name": "carregamento",
+        "value": "disco pêssego + raposa, folha creme sobe em 1,1 s, só CSS",
+        "purpose": "Abertura."
+      },
+      {
+        "name": "titulo-mascara",
+        "value": "yPercent 110 → 0, 1 s, linha a linha",
+        "purpose": "Todos os títulos."
+      },
+      {
+        "name": "janela-fixa",
+        "value": "3 telas na mesma janela, trocadas pelo passo em leitura; cada tela liga de novo ao chegar",
+        "purpose": "A manhã em três toques."
+      },
+      {
+        "name": "entrada",
+        "value": "y 48 → 0, opacidade 0 → 1, escalonado 0,1 s, uma vez a 86% da tela",
+        "purpose": "Grupos, perguntas, formulário."
+      }
     ],
     "breakpoints": [
-      { "name": "cartoes-em-grade", "value": "1180px" },
-      { "name": "uma-coluna", "value": "900px" },
-      { "name": "celular", "value": "560px" }
+      {
+        "name": "uma-coluna",
+        "value": "1000px"
+      },
+      {
+        "name": "celular",
+        "value": "560px"
+      }
     ]
   },
   "components": [
@@ -63,35 +159,56 @@
       "kind": "button",
       "refersTo": "button-primary",
       "description": "Ação principal: pedir teste.",
-      "html": "<button class=\"ds-btn\">Pedir teste grátis →</button>",
-      "css": ".ds-btn { background: #f57e11; color: #140800; border: 0; border-radius: 999px; height: 48px; padding: 0 22px; font: 600 15px 'IBM Plex Sans', sans-serif; } .ds-btn:hover { background: #ffa04a; }"
+      "html": "<button class='ds-btn'>Pedir teste grátis →</button>",
+      "css": ".ds-btn { background: #f57e11; color: #1d0f04; border: 0; border-radius: 999px; height: 52px; padding: 0 26px; font: 600 16px 'IBM Plex Sans', sans-serif; } .ds-btn:hover { background: #ff8f2e; }"
     },
     {
       "name": "Campo",
       "kind": "input",
       "refersTo": "input",
       "description": "Campo do pedido de teste.",
-      "html": "<input class=\"ds-in\" placeholder=\"21 99999-0000\">",
-      "css": ".ds-in { background: #100a07; color: #f7f1ea; border: 1px solid #3d2a1e; border-radius: 14px; height: 48px; padding: 0 14px; font: 16px 'IBM Plex Sans', sans-serif; } .ds-in:focus { outline: none; border-color: #f57e11; }"
+      "html": "<input class='ds-in' placeholder='21 99999-0000'>",
+      "css": ".ds-in { background: #fff; color: #2b1c12; border: 1px solid #dcc9ae; border-radius: 14px; height: 52px; padding: 0 16px; font: 17px 'IBM Plex Sans', sans-serif; } .ds-in:focus { outline: 3px solid rgb(245 126 17 / 0.28); border-color: #f57e11; }"
     },
     {
-      "name": "Cartão aceso",
+      "name": "Janela de app",
       "kind": "card",
-      "refersTo": "card-lit",
-      "description": "Cartão do bento, dos passos e dos planos, aceso por baixo.",
-      "html": "<div class=\"ds-card\"><h3>Ficha do edital</h3><p>O que pedem, o que você já tem e o que falta.</p></div>",
-      "css": ".ds-card { background: radial-gradient(120% 60% at 50% 110%, rgb(245 126 17 / 0.28), transparent 60%), #130c08; color: #f7f1ea; border: 1px solid #2a1d15; border-radius: 20px; padding: 28px; font-family: 'IBM Plex Sans', sans-serif; } .ds-card p { color: #b9ab9e; }"
+      "refersTo": "window",
+      "description": "Tela do sistema com dados de exemplo, sobre o pêssego.",
+      "html": "<div class='ds-card'><b>Radar de hoje</b><p>42 novas do seu ramo</p></div>",
+      "css": ".ds-card { background: #fffdfa; color: #2b1c12; border: 1px solid #ecdfcc; border-radius: 20px; padding: 20px; box-shadow: 0 40px 80px -40px rgb(90 50 15 / 0.45); font-family: 'IBM Plex Sans', sans-serif; } .ds-card p { color: #6b5848; margin: 4px 0 0; }"
     }
   ],
   "narrative": {
-    "northStar": "O turno da noite",
-    "overview": "Noite quente, cartões acesos por baixo em laranja, um facho sobre o título e o sistema trabalhando sob a luz, cercado de pedaços soltos dele.",
-    "keyCharacteristics": ["Títulos em duas linhas, a segunda laranja", "Toda luz tem fonte", "Telas reais com dados de exemplo"],
-    "rules": [
-      { "name": "Um laranja por grupo", "body": "Em cada lista ou grade, só um item é aceso de laranja.", "section": "colors" },
-      { "name": "Luz com fonte", "body": "Brilho vem de baixo do cartão, de cima do painel final ou do facho; nunca contorno decorativo.", "section": "colors" }
+    "northStar": "A manhã do dono",
+    "overview": "Creme quente, uma janela de app grande por vez sobre um campo pêssego e laranja só na ação. A página é o app às 7h: a lista chega, a conta fecha e a proposta espera um toque.",
+    "keyCharacteristics": [
+      "Uma tela do sistema por vez, grande e legível",
+      "Pouco texto, títulos em duas linhas, a segunda laranja",
+      "Telas reais com dados de exemplo"
     ],
-    "dos": ["Provar cada promessa com a tela do sistema", "Primeira tela inteira visível sem esperar animação"],
-    "donts": ["Rótulo acima do título", "Itálico ou texto em gradiente", "Preço antes de decidido", "Foto de banco de imagem", "Depoimento ou número inventado"]
+    "rules": [
+      {
+        "name": "Uma tela por vez",
+        "body": "Nunca vários fragmentos pequenos: cada ponto da página mostra uma janela inteira.",
+        "section": "components"
+      },
+      {
+        "name": "Laranja só na ação",
+        "body": "Laranja cheio nos botões e no item quente; o resto é creme, pêssego e tinta.",
+        "section": "colors"
+      }
+    ],
+    "dos": [
+      "Provar cada promessa com a tela do sistema",
+      "Primeira tela visível sem esperar animação além do carregamento"
+    ],
+    "donts": [
+      "Rótulo acima do título",
+      "Texto em gradiente",
+      "Preço antes de decidido",
+      "Número, depoimento ou logo inventado",
+      "Vários cartões pequenos competindo"
+    ]
   }
 }
