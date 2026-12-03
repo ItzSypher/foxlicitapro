@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useState, type CSSProperties } from "react";
 import Image from "next/image";
 import {
   Bell,
@@ -70,15 +70,15 @@ export function PainelSistema() {
         <dl className="lp-painelNumeros">
           <div>
             <dt>Novas do seu ramo</dt>
-            <dd>42</dd>
+            <dd data-conta="42">42</dd>
           </div>
           <div>
             <dt>Fecham em 48 h</dt>
-            <dd>6</dd>
+            <dd data-conta="6">6</dd>
           </div>
           <div className="lp-painelNumeroQuente">
             <dt>Propostas prontas</dt>
-            <dd>3</dd>
+            <dd data-conta="3">3</dd>
           </div>
         </dl>
         <div className="lp-painelGrade">
@@ -102,7 +102,7 @@ export function PainelSistema() {
             <p className="lp-painelTitulo">Propostas por semana</p>
             <div className="lp-barras" aria-hidden="true">
               {SEMANAS.map((v, i) => (
-                <span key={i} style={{ height: `${(v / 9) * 100}%` }} className={i === SEMANAS.length - 1 ? "lp-barraQuente" : undefined} />
+                <span key={i} style={{ height: `${(v / 9) * 100}%`, "--i": i } as CSSProperties} className={i === SEMANAS.length - 1 ? "lp-barraQuente" : undefined} />
               ))}
             </div>
             <ul className="lp-atividade">
@@ -250,11 +250,13 @@ export function ResumoResultados() {
       <dl>
         <div>
           <dt>Ganhas em novembro</dt>
-          <dd>3 de 11</dd>
+          <dd data-conta="3" data-sufixo=" de 11">3 de 11</dd>
         </div>
         <div>
           <dt>A receber</dt>
-          <dd className="lp-resultadoQuente">{real.format(41300)}</dd>
+          <dd className="lp-resultadoQuente" data-conta="41300" data-moeda>
+            {real.format(41300)}
+          </dd>
         </div>
       </dl>
     </div>

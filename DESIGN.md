@@ -119,8 +119,8 @@ Spacing: gutter 20px, card 28px, section 136px, section-mobile 88px
 Radius: chip 8px, inner 12px, control 14px, card 20px, card-large 24px, frame 32px, pill 999px
 Elevation:
 - Elevation: a 1px line border plus the light from below.
-- Motion:
-- Reduced motion: with prefers-reduced-motion, the page is already finished, with no motion.
+- Motion: visible, authored, and never gating content. Load screen (fox + beam igniting, 1.1 s, CSS only, pointer-events none, self-dismissing). First viewport is CSS-driven and starts as the load screen lifts: headline lines rise through masks, then support, field, dashboard, fragments, Radar rows, bars and counters in sequence (ends ~2.5 s). Below the fold, GSAP ScrollTrigger once per element: section headlines rise by line mask (expo.out, 1 s), groups (bento, plans, FAQ, footer, steps) enter staggered with y 56 / scale .97 / opacity 0, system fragments "switch on" (counters, bars growing, rows appearing one by one, meter filling); steps light in order with the progress line; dashboard straightens and fragments drift on scroll only at 1181px and up. Easing expo.out, no bounce. FAQ opens with a grid-rows transition. Without JS everything is already visible.
+- Reduced motion: with prefers-reduced-motion, the page is already finished, with no motion and no load screen.
 Map: components/landing/
 Map: .impeccable/surfaces/app-page-tsx.md
 Full: .impeccable/design-full.md (read a section when you need its detail)

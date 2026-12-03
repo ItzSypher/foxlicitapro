@@ -53,7 +53,7 @@
   line-height: 1.06;
   letter-spacing: -0.03em;
 }
-.lp h2 span {
+.lp h2 .lp-linhaLaranja {
   color: var(--lp-laranja);
 }
 .lp h3 {
@@ -299,8 +299,8 @@
 .lp-linha {
   display: block;
   overflow: hidden;
-  padding-bottom: 0.08em;
-  margin-bottom: -0.08em;
+  padding-bottom: 0.12em;
+  margin-bottom: -0.12em;
 }
 .lp-linha > span {
   display: inline-block;
@@ -436,15 +436,99 @@
   font-size: 13px;
 }
 
+/* Movimento da primeira tela: só CSS, começa quando a tela de carregamento levanta e não depende do JS. */
 @media (prefers-reduced-motion: no-preference) {
+  .lp-nav {
+    animation: lp-desce 700ms var(--ease-expo) 600ms both;
+  }
   .lp-linha > span {
-    transform: translateY(105%);
-    animation: lp-sobe 900ms var(--ease-expo) forwards;
-    animation-delay: calc(120ms + var(--i) * 100ms);
+    transform: translateY(110%);
+    animation: lp-sobe 1000ms var(--ease-expo) forwards;
+    animation-delay: calc(650ms + var(--i) * 120ms);
   }
   .lp-fachoNucleo {
     transform: translateX(-50%) scaleY(0);
-    animation: lp-facho 1100ms var(--ease-expo) 80ms forwards;
+    animation: lp-facho 1400ms var(--ease-expo) 500ms forwards;
+  }
+  .lp-facho::before,
+  .lp-horizonte {
+    animation: lp-acende 1600ms ease-out 500ms both;
+  }
+  .lp-topoApoio,
+  .lp-topoForm,
+  .lp-topoNota {
+    animation: lp-surge 800ms var(--ease-expo) both;
+  }
+  .lp-topoApoio {
+    animation-delay: 950ms;
+  }
+  .lp-topoForm {
+    animation-delay: 1050ms;
+  }
+  .lp-topoNota {
+    animation-delay: 1150ms;
+  }
+  .lp-palcoCena .lp-painel {
+    animation: lp-painel 1100ms var(--ease-expo) 1050ms both;
+  }
+  .lp-flutua > [data-ui] {
+    animation: lp-fragmento 900ms var(--ease-expo) both;
+  }
+  .lp-flutuaA > [data-ui] {
+    animation-delay: 1500ms;
+  }
+  .lp-flutuaB > [data-ui] {
+    animation-delay: 1650ms;
+  }
+  .lp-flutuaC > [data-ui] {
+    animation-delay: 1800ms;
+  }
+  .lp-flutuaD > [data-ui] {
+    animation-delay: 1950ms;
+  }
+  .lp-painelLista li {
+    animation: lp-linhaRadar 700ms var(--ease-expo) both;
+  }
+  .lp-painelLista li:nth-child(1) {
+    animation-delay: 1500ms;
+  }
+  .lp-painelLista li:nth-child(2) {
+    animation-delay: 1650ms;
+  }
+  .lp-painelLista li:nth-child(3) {
+    animation-delay: 1800ms;
+  }
+  .lp-painelLista li:nth-child(4) {
+    animation-delay: 1950ms;
+  }
+  .lp-painelNumeros > div {
+    animation: lp-surge 700ms var(--ease-expo) both;
+  }
+  .lp-painelNumeros > div:nth-child(1) {
+    animation-delay: 1300ms;
+  }
+  .lp-painelNumeros > div:nth-child(2) {
+    animation-delay: 1400ms;
+  }
+  .lp-painelNumeros > div:nth-child(3) {
+    animation-delay: 1500ms;
+  }
+  .lp-painelLateral .lp-barras span {
+    transform-origin: 50% 100%;
+    animation: lp-cresce 1000ms var(--ease-expo) both;
+    animation-delay: calc(1700ms + var(--i) * 90ms);
+  }
+  .lp-painelLateral .lp-atividade li {
+    animation: lp-linhaRadar 700ms var(--ease-expo) both;
+  }
+  .lp-painelLateral .lp-atividade li:nth-child(1) {
+    animation-delay: 2100ms;
+  }
+  .lp-painelLateral .lp-atividade li:nth-child(2) {
+    animation-delay: 2250ms;
+  }
+  .lp-painelLateral .lp-atividade li:nth-child(3) {
+    animation-delay: 2400ms;
   }
 }
 @keyframes lp-sobe {
@@ -455,6 +539,105 @@
 @keyframes lp-facho {
   to {
     transform: translateX(-50%) scaleY(1);
+  }
+}
+@keyframes lp-acende {
+  from {
+    opacity: 0;
+  }
+}
+@keyframes lp-desce {
+  from {
+    opacity: 0;
+    transform: translateY(-16px);
+  }
+}
+@keyframes lp-surge {
+  from {
+    opacity: 0;
+    transform: translateY(22px);
+  }
+}
+@keyframes lp-painel {
+  from {
+    opacity: 0;
+    transform: translateY(70px) scale(0.97);
+  }
+}
+@keyframes lp-fragmento {
+  from {
+    opacity: 0;
+    transform: translateY(36px) scale(0.86);
+  }
+}
+@keyframes lp-linhaRadar {
+  from {
+    opacity: 0;
+    transform: translateX(-22px);
+  }
+}
+@keyframes lp-cresce {
+  from {
+    transform: scaleY(0);
+  }
+}
+
+/* Tela de carregamento: raposa e facho de luz, no máximo 1,2 s. Só CSS: se o JS falhar, ela some igual. */
+.lp-carga {
+  display: none;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .lp-carga {
+    position: fixed;
+    inset: 0;
+    z-index: 100;
+    display: grid;
+    place-items: center;
+    background: var(--lp-fundo);
+    pointer-events: none;
+    animation: lp-cargaFim 1100ms ease-in forwards;
+  }
+  .lp-cargaFacho {
+    position: absolute;
+    top: 0;
+    left: 50%;
+    width: 3px;
+    height: 50vh;
+    transform: translateX(-50%) scaleY(0);
+    transform-origin: top;
+    background: linear-gradient(180deg, #fff3e6, #ffa04a 45%, rgb(245 126 17 / 0.3));
+    box-shadow: 0 0 60px 18px rgb(245 126 17 / 0.45);
+    animation: lp-cargaFacho 520ms var(--ease-expo) 60ms forwards;
+  }
+  .lp-cargaRaposa {
+    position: relative;
+    opacity: 0;
+    transform: scale(0.8);
+    filter: drop-shadow(0 0 0 rgb(245 126 17 / 0));
+    animation: lp-cargaRaposa 640ms var(--ease-expo) 240ms forwards;
+  }
+}
+@keyframes lp-cargaFacho {
+  to {
+    transform: translateX(-50%) scaleY(1);
+  }
+}
+@keyframes lp-cargaRaposa {
+  to {
+    opacity: 1;
+    transform: none;
+    filter: drop-shadow(0 0 28px rgb(245 126 17 / 0.85));
+  }
+}
+@keyframes lp-cargaFim {
+  0%,
+  62% {
+    opacity: 1;
+    visibility: visible;
+  }
+  100% {
+    opacity: 0;
+    visibility: hidden;
   }
 }
 
@@ -831,7 +1014,25 @@
 }
 .lp-faqItem button svg {
   flex: none;
+  transition: transform 300ms var(--ease-expo);
   color: var(--lp-laranja);
+}
+.lp-faqResposta {
+  display: grid;
+  grid-template-rows: 0fr;
+  visibility: hidden;
+  transition:
+    grid-template-rows 360ms var(--ease-expo),
+    visibility 0s linear 360ms;
+}
+.lp-faqResposta > div {
+  overflow: hidden;
+  min-height: 0;
+}
+.lp-faqAberto .lp-faqResposta {
+  grid-template-rows: 1fr;
+  visibility: visible;
+  transition-delay: 0s;
 }
 .lp-faqResposta p {
   padding: 0 22px 22px;

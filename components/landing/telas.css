@@ -574,3 +574,25 @@
     display: none;
   }
 }
+
+/* Bento: a tela preenche o cartão, sem vazio entre o texto e o fragmento. */
+.lp-bento > .lp-cartao:not(.lp-bentoConta) > .lp-tela {
+  flex: 1;
+  margin-top: 0;
+}
+.lp-bento .lp-ficha,
+.lp-bento .lp-fontes,
+.lp-bento .lp-contagem,
+.lp-bento .lp-resultado {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-around;
+}
+.lp-bento .lp-contagem {
+  justify-content: center;
+}
+.lp-bento .lp-resultadoBarras {
+  flex: 1;
+  min-height: 110px;
+  height: auto;
+}

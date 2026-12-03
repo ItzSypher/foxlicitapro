@@ -133,6 +133,56 @@ function Raposa({ tamanho, className }: { tamanho: number; className?: string })
   );
 }
 
+
+const BRL = new Intl.NumberFormat("pt-BR", { style: "currency", currency: "BRL", maximumFractionDigits: 0 });
+
+/** Números que contam de zero até o valor do texto. Devolve o que desfaz a contagem (o texto final volta). */
+function contar(alvos: ArrayLike<Element>, extra: gsap.TweenVars): (() => void)[] {
+  return Array.from(alvos).map((el) => {
+    const alvo = el as HTMLElement;
+    const final = alvo.textContent ?? "";
+    const fim = Number(alvo.dataset.conta);
+    const pre = alvo.dataset.prefixo ?? "";
+    const suf = alvo.dataset.sufixo ?? "";
+    const moeda = alvo.dataset.moeda !== undefined;
+    const o = { v: 0 };
+    const pintar = () => {
+      const n = Math.round(o.v);
+      alvo.textContent = moeda ? BRL.format(n) : `${pre}${n}${suf}`;
+    };
+    pintar();
+    const tween = gsap.to(o, { v: fim, duration: 1.5, ease: "expo.out", onUpdate: pintar, ...extra });
+    return () => {
+      tween.kill();
+      alvo.textContent = final;
+    };
+  });
+}
+
+/** Título em linhas: cada linha tem máscara própria para subir sem aparecer antes. */
+function Titulo({ id, linhas }: { id: string; linhas: [string, string] }) {
+  return (
+    <h2 id={id} className="lp-linhas">
+      <span className="lp-linha">
+        <span>{linhas[0]}</span>
+      </span>
+      <span className="lp-linha lp-linhaLaranja">
+        <span>{linhas[1]}</span>
+      </span>
+    </h2>
+  );
+}
+
+/** Tela de carregamento curta: a raposa acende sob o facho e some sozinha (só CSS, nunca trava). */
+function Carga() {
+  return (
+    <div className="lp-carga" aria-hidden="true">
+      <span className="lp-cargaFacho" />
+      <Raposa tamanho={64} className="lp-cargaRaposa" />
+    </div>
+  );
+}
+
 /** Luz que segue o ponteiro dentro dos cartões iluminados. */
 function seguirLuz(e: PointerEvent<HTMLElement>) {
   const r = e.currentTarget.getBoundingClientRect();
@@ -176,6 +226,81 @@ export function Landing() {
       });
     });
     mm.add("(prefers-reduced-motion: no-preference)", () => {
+      const limpar: (() => void)[] = [];
+      const FIM = "transform,opacity";
+
+      // Primeira tela: o CSS cuida da entrada (sem esperar o JS); aqui só os números contam, depois da tela de carregamento.
+      limpar.push(...contar(document.querySelectorAll(".lp-painelNumeros [data-conta]"), { delay: 1.45 }));
+      limpar.push(...contar(document.querySelectorAll(".lp-fatos [data-conta]"), { delay: 0.2, scrollTrigger: { trigger: ".lp-fatos", start: "top 92%", once: true } }));
+
+      // Títulos: cada linha sobe por trás de uma máscara; o texto de apoio vem logo depois.
+      gsap.utils.toArray<HTMLElement>("h2.lp-linhas").forEach((h) => {
+        const dono = h.closest(".lp-cabeca, .lp-chamadaTexto");
+        const resto = dono ? Array.from(dono.children).filter((c) => c !== h) : [];
+        const tl = gsap.timeline({ scrollTrigger: { trigger: h, start: "top 88%", once: true } });
+        tl.from(h.querySelectorAll(".lp-linha > span"), { yPercent: 110, duration: 1, ease: "expo.out", stagger: 0.12, clearProps: "transform" });
+        if (resto.length) tl.from(resto, { y: 28, opacity: 0, duration: 0.9, ease: "expo.out", stagger: 0.1, clearProps: FIM }, 0.3);
+      });
+
+      // Grupos: os filhos entram em escada, visíveis de verdade (sobem, crescem e acendem).
+      gsap.utils.toArray<HTMLElement>("[data-entra]").forEach((grupo) => {
+        gsap.from(grupo.children, {
+          y: 56,
+          scale: 0.97,
+          opacity: 0,
+          duration: 1,
+          stagger: 0.11,
+          ease: "expo.out",
+          clearProps: "transform,opacity",
+          scrollTrigger: { trigger: grupo, start: "top 86%", once: true },
+        });
+      });
+      gsap.utils.toArray<HTMLElement>("[data-solo]").forEach((el) => {
+        gsap.from(el, {
+          y: 56,
+          scale: 0.98,
+          opacity: 0,
+          duration: 1.1,
+          ease: "expo.out",
+          clearProps: "transform,opacity",
+          scrollTrigger: { trigger: el, start: "top 88%", once: true },
+        });
+      });
+
+      // Formulário: os campos entram um a um depois do cartão.
+      const campos = gsap.utils.toArray<HTMLElement>(".lp-formCaixa .lp-form > *");
+      if (campos.length) {
+        gsap.from(campos, {
+          y: 22,
+          opacity: 0,
+          duration: 0.8,
+          stagger: 0.07,
+          delay: 0.3,
+          ease: "expo.out",
+          clearProps: FIM,
+          scrollTrigger: { trigger: ".lp-formCaixa", start: "top 85%", once: true },
+        });
+      }
+
+      // Fragmentos do sistema fora da primeira tela "ligam" quando chegam à vista.
+      gsap.utils.toArray<HTMLElement>("[data-ui]").forEach((tela) => {
+        if (tela.closest(".lp-topo")) return;
+        const barras = Array.from(tela.querySelectorAll(".lp-barras span, .lp-resultadoPar i"));
+        const linhas = Array.from(tela.querySelectorAll(".lp-ficha li, .lp-fontes li, .lp-empresas li, .lp-contaLinhas > div"));
+        const luzes = Array.from(tela.querySelectorAll(".lp-fonteLuz"));
+        const medidor = Array.from(tela.querySelectorAll(".lp-contaMedidor span"));
+        const zap = Array.from(tela.querySelectorAll(".lp-zapBalao, .lp-zapBotoes span"));
+        const selos = Array.from(tela.querySelectorAll(".lp-veredito, .lp-contagemRelogio"));
+        const tl = gsap.timeline({ delay: 0.3, scrollTrigger: { trigger: tela, start: "top 88%", once: true } });
+        if (barras.length) tl.from(barras, { scaleY: 0, transformOrigin: "50% 100%", duration: 1, ease: "expo.out", stagger: 0.09, clearProps: "transform" }, 0);
+        if (linhas.length) tl.from(linhas, { opacity: 0, x: -20, duration: 0.7, ease: "expo.out", stagger: 0.1, clearProps: FIM }, 0.1);
+        if (luzes.length) tl.from(luzes, { scale: 0, duration: 0.6, ease: "expo.out", stagger: 0.12, clearProps: "transform" }, 0.2);
+        if (medidor.length) tl.from(medidor, { scaleX: 0, transformOrigin: "0 50%", duration: 1.1, ease: "expo.out", clearProps: "transform" }, 0.2);
+        if (zap.length) tl.from(zap, { opacity: 0, y: 14, scale: 0.96, duration: 0.7, ease: "expo.out", stagger: 0.18, clearProps: FIM }, 0);
+        if (selos.length) tl.from(selos, { opacity: 0, scale: 0.8, duration: 0.7, ease: "expo.out", clearProps: FIM }, 0.25);
+        limpar.push(...contar(tela.querySelectorAll("[data-conta]"), { delay: 0.3, scrollTrigger: { trigger: tela, start: "top 88%", once: true } }));
+      });
+
       // Os quatro passos acendem em ordem, com a linha de progresso.
       const passos = gsap.utils.toArray<HTMLElement>(".lp-passo");
       gsap.fromTo(
@@ -196,17 +321,8 @@ export function Landing() {
           },
         },
       );
-      // Entradas por seção, em ordem de leitura, uma vez.
-      gsap.utils.toArray<HTMLElement>("[data-entra]").forEach((grupo) => {
-        gsap.from(grupo.children, {
-          y: 24,
-          opacity: 0.45,
-          duration: 0.8,
-          stagger: 0.07,
-          ease: "expo.out",
-          scrollTrigger: { trigger: grupo, start: "top 88%", once: true },
-        });
-      });
+
+      return () => limpar.forEach((f) => f());
     });
     mm.add("(prefers-reduced-motion: reduce)", () => {
       document.querySelectorAll(".lp-passo").forEach((el) => el.classList.add("lp-passoAceso"));
@@ -229,6 +345,7 @@ export function Landing() {
 
   return (
     <div ref={raiz} className="lp">
+      <Carga />
       <a href="#teste" className="lp-pular">
         Ir para o pedido de teste
       </a>
@@ -314,11 +431,11 @@ export function Landing() {
           <dl className="lp-fatos" data-entra>
             <div>
               <dt>lista do ramo no WhatsApp</dt>
-              <dd>7h</dd>
+              <dd data-conta="7" data-sufixo="h">7h</dd>
             </div>
             <div>
               <dt>nota de cada licitação</dt>
-              <dd>0–100</dd>
+              <dd data-conta="100" data-prefixo="0–">0–100</dd>
             </div>
             <div>
               <dt>avisos antes do prazo</dt>
@@ -334,19 +451,15 @@ export function Landing() {
         {/* 2. O portal sozinho x com o FoxLicita */}
         <section id="portal" className="lp-secao" aria-labelledby="lp-portal">
           <div className="lp-largura">
-            <div className="lp-cabeca" data-entra>
-              <h2 id="lp-portal">
-                O portal é grátis.
-                <br />
-                <span>O trabalho, não.</span>
-              </h2>
+            <div className="lp-cabeca">
+              <Titulo id="lp-portal" linhas={["O portal é grátis.", "O trabalho, não."]} />
               <p>
                 O portal do governo mostra tudo, para todo mundo. Achar o que é do seu ramo, ler o edital, fazer a conta e montar a
                 proposta continua com você. O FoxLicita faz esse trabalho, e você decide.
               </p>
             </div>
-            <div className="lp-versus">
-              <article className="lp-cartao lp-cartaoApagado" data-entra>
+            <div className="lp-versus" data-entra>
+              <article className="lp-cartao lp-cartaoApagado">
                 <h3>Sozinho no portal</h3>
                 <ul>
                   {SOZINHO.map((t) => (
@@ -356,7 +469,7 @@ export function Landing() {
                   ))}
                 </ul>
               </article>
-              <article className="lp-cartao lp-cartaoAceso lp-luzBaixo" onPointerMove={seguirLuz} data-entra>
+              <article className="lp-cartao lp-cartaoAceso lp-luzBaixo" onPointerMove={seguirLuz}>
                 <h3>
                   <Raposa tamanho={18} /> Com o FoxLicita
                 </h3>
@@ -375,14 +488,10 @@ export function Landing() {
         {/* 3. Módulos em bento iluminado */}
         <section id="modulos" className="lp-secao" aria-labelledby="lp-modulos">
           <div className="lp-largura">
-            <div className="lp-cabeca lp-cabecaCentro" data-entra>
-              <h2 id="lp-modulos">
-                Do aviso ao contrato,
-                <br />
-                <span>num só lugar.</span>
-              </h2>
+            <div className="lp-cabeca lp-cabecaCentro">
+              <Titulo id="lp-modulos" linhas={["Do aviso ao contrato,", "num só lugar."]} />
             </div>
-            <div className="lp-bento">
+            <div className="lp-bento" data-entra>
               <article className="lp-cartao lp-luzBaixo lp-bentoConta" onPointerMove={seguirLuz}>
                 <div>
                   <h3>Vale ou não vale?</h3>
@@ -420,19 +529,15 @@ export function Landing() {
         {/* 4. Como funciona: quatro passos que acendem */}
         <section id="como-funciona" className="lp-secao" aria-labelledby="lp-passos-titulo">
           <div className="lp-largura">
-            <div className="lp-cabeca lp-cabecaCentro" data-entra>
-              <h2 id="lp-passos-titulo">
-                Do aviso à proposta,
-                <br />
-                <span>em quatro passos.</span>
-              </h2>
+            <div className="lp-cabeca lp-cabecaCentro">
+              <Titulo id="lp-passos-titulo" linhas={["Do aviso à proposta,", "em quatro passos."]} />
               <p>Você entra para decidir e aprovar. O resto o sistema já deixou pronto.</p>
             </div>
             <div className="lp-passos">
               <div className="lp-passosLinha" aria-hidden="true">
                 <i />
               </div>
-              <ol>
+              <ol data-entra>
                 {PASSOS.map((p, i) => (
                   <li key={p.titulo} className="lp-passo">
                     <span className="lp-passoNumero">{String(i + 1).padStart(2, "0")}</span>
@@ -448,15 +553,11 @@ export function Landing() {
         {/* 5. Para quem: linhas alternadas */}
         <section className="lp-secao" aria-labelledby="lp-quem">
           <div className="lp-largura">
-            <div className="lp-cabeca lp-cabecaCentro" data-entra>
-              <h2 id="lp-quem">
-                Feito para quem vende
-                <br />
-                <span>sem tempo a perder.</span>
-              </h2>
+            <div className="lp-cabeca lp-cabecaCentro">
+              <Titulo id="lp-quem" linhas={["Feito para quem vende", "sem tempo a perder."]} />
             </div>
-            <div className="lp-alterna">
-              <div className="lp-alternaTexto" data-entra>
+            <div className="lp-alterna" data-entra>
+              <div className="lp-alternaTexto">
                 <h3>Pequena empresa e MEI</h3>
                 <p>
                   Quem faz tudo sozinho e perde licitação por não ficar sabendo a tempo. O sistema faz a triagem de um funcionário, e
@@ -482,8 +583,8 @@ export function Landing() {
                 <SeloVeredito />
               </div>
             </div>
-            <div className="lp-alterna lp-alternaInvertida">
-              <div className="lp-alternaTexto" data-entra>
+            <div className="lp-alterna lp-alternaInvertida" data-entra>
+              <div className="lp-alternaTexto">
                 <h3>Consultor ou analista de licitação</h3>
                 <p>Um login para todos os CNPJs que você atende, com o que fecha hoje e o que espera aprovação em cada um.</p>
                 <button type="button" className="lp-botao lp-botaoVazio" onClick={() => irParaTeste("consultor")}>
@@ -494,7 +595,7 @@ export function Landing() {
                 <MinhasEmpresas />
               </div>
             </div>
-            <p className="lp-revenda">
+            <p className="lp-revenda" data-solo>
               Tem carteira de clientes, como contador ou consultor? A revenda é liberada pela Fox para parceiros indicados.{" "}
               <a href={ZAP_REVENDA} target="_blank" rel="noopener noreferrer">
                 Falar sobre revenda <ArrowUpRight size={14} aria-hidden="true" />
@@ -506,14 +607,10 @@ export function Landing() {
         {/* 6. Planos */}
         <section id="planos" className="lp-secao" aria-labelledby="lp-planos">
           <div className="lp-largura">
-            <div className="lp-cabeca lp-cabecaCentro" data-entra>
-              <h2 id="lp-planos">
-                Paga por usuário.
-                <br />
-                <span>Sem taxa de implantação.</span>
-              </h2>
+            <div className="lp-cabeca lp-cabecaCentro">
+              <Titulo id="lp-planos" linhas={["Paga por usuário.", "Sem taxa de implantação."]} />
             </div>
-            <div className="lp-planos">
+            <div className="lp-planos" data-entra>
               {PLANOS.map((p) => (
                 <article
                   key={p.nome}
@@ -546,14 +643,10 @@ export function Landing() {
         {/* 7. Perguntas */}
         <section id="perguntas" className="lp-secao" aria-labelledby="lp-perguntas">
           <div className="lp-largura lp-estreita">
-            <div className="lp-cabeca lp-cabecaCentro" data-entra>
-              <h2 id="lp-perguntas">
-                Perguntas
-                <br />
-                <span>de quem vende.</span>
-              </h2>
+            <div className="lp-cabeca lp-cabecaCentro">
+              <Titulo id="lp-perguntas" linhas={["Perguntas", "de quem vende."]} />
             </div>
-            <div className="lp-faq">
+            <div className="lp-faq" data-entra>
               {PERGUNTAS.map((q, i) => {
                 const aberto = aberta === i;
                 return (
@@ -561,6 +654,7 @@ export function Landing() {
                     <h3>
                       <button
                         type="button"
+                        id={`faq-b-${i}`}
                         aria-expanded={aberto}
                         aria-controls={`faq-${i}`}
                         onClick={() => setAberta(aberto ? -1 : i)}
@@ -569,8 +663,10 @@ export function Landing() {
                         {aberto ? <Minus size={18} aria-hidden="true" /> : <Plus size={18} aria-hidden="true" />}
                       </button>
                     </h3>
-                    <div id={`faq-${i}`} className="lp-faqResposta" hidden={!aberto}>
-                      <p>{q.r}</p>
+                    <div id={`faq-${i}`} className="lp-faqResposta" role="region" aria-labelledby={`faq-b-${i}`}>
+                      <div>
+                        <p>{q.r}</p>
+                      </div>
                     </div>
                   </div>
                 );
@@ -582,14 +678,10 @@ export function Landing() {
         {/* 8. Pedido de teste */}
         <section id="teste" className="lp-secao" aria-labelledby="lp-teste">
           <div className="lp-largura">
-            <div className="lp-chamada lp-luzCima">
+            <div className="lp-chamada lp-luzCima" data-solo>
               <div className="lp-chamadaTexto">
                 <Raposa tamanho={52} className="lp-chamadaRaposa" />
-                <h2 id="lp-teste">
-                  Amanhã às 7h,
-                  <br />
-                  <span>as licitações do seu ramo.</span>
-                </h2>
+                <Titulo id="lp-teste" linhas={["Amanhã às 7h,", "as licitações do seu ramo."]} />
                 <p>
                   Preencha e a Fox cadastra a sua empresa com o ramo e os estados. A primeira lista chega no dia seguinte, e a
                   primeira proposta é feita junto com você.
@@ -613,7 +705,7 @@ export function Landing() {
 
       {/* 9. Rodapé iluminado */}
       <footer className="lp-largura lp-rodape">
-        <div className="lp-rodapeCartao">
+        <div className="lp-rodapeCartao" data-entra>
           <div className="lp-rodapeMarca">
             <p className="lp-rodapeNome">
               <Raposa tamanho={26} /> FoxLicita <em>Pro</em>
