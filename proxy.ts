@@ -1,55 +1,30 @@
 import { NextResponse } from "next/server";
 import type { NextRequest } from "next/server";
 import { COOKIE_SESSAO, lerToken } from "@/lib/auth";
+import { classificarRota, decidirAcesso } from "@/lib/rotas";
 
+/**
+ * Porteiro de todas as rotas. A regra de quem é público está em lib/rotas.ts; o resto exige sessão válida
+ * (cookie assinado e conferido, não vencido). Sem sessão: páginas vão ao /login e /api/* devolve 401.
+ */
 export async function proxy(request: NextRequest) {
   const { pathname } = request.nextUrl;
 
-  // Página pública: quem não entrou vê a apresentação; quem entrou vai direto para o Radar.
-  if (pathname === "/") {
-    const entrou = (await lerToken(request.cookies.get(COOKIE_SESSAO)?.value, process.env.APP_SECRET)) !== null;
-    return entrou ? NextResponse.redirect(new URL("/radar", request.url)) : NextResponse.next();
-  }
+  // Só confere o cookie quando a decisão depende dele (rota pública não gasta a verificação).
+  const tipo = classificarRota(pathname);
+  const precisaSessao = tipo === "inicio" || tipo === "login" || tipo === "privada";
+  const autenticado = precisaSessao
+    ? (await lerToken(request.cookies.get(COOKIE_SESSAO)?.value, process.env.APP_SECRET)) !== null
+    : false;
 
-  // Proposta compartilhada por link: pública, só leitura; o token no endereço é a credencial.
-  if (pathname.startsWith("/p/")) return NextResponse.next();
-
-  // Atestado de capacidade técnica: o cliente assina pelo link (o token é a credencial) e qualquer pessoa confere o código.
-  if (pathname.startsWith("/atestado/")) return NextResponse.next();
-
-  // Documentação pública (página indexável); a parte técnica confere a sessão dentro da própria página.
-  if (pathname === "/documentacao" || pathname.startsWith("/documentacao/")) return NextResponse.next();
-
-  // Arquivos de rastreamento dos buscadores: sempre sem login.
-  if (pathname === "/robots.txt" || pathname === "/sitemap.xml") return NextResponse.next();
-
-  // Coleta agendada: a própria rota confere o CRON_SECRET.
-  if (pathname.startsWith("/api/cron/")) return NextResponse.next();
-
-  // Webhook do WhatsApp (Zernio): a própria rota confere a assinatura.
-  if (pathname === "/api/whatsapp/webhook") return NextResponse.next();
-
-  // Limpa o cookie de uma sessão que o servidor não aceita mais (pessoa desativada).
-  if (pathname === "/login/sair") return NextResponse.next();
-
-  const autenticado =
-    (await lerToken(request.cookies.get(COOKIE_SESSAO)?.value, process.env.APP_SECRET)) !== null;
-
-  if (pathname === "/login") {
-    if (autenticado) return NextResponse.redirect(new URL("/radar", request.url));
-    return NextResponse.next();
-  }
-
-  if (autenticado) return NextResponse.next();
-
-  if (pathname.startsWith("/api/")) {
-    return NextResponse.json({ erro: "Sessão necessária." }, { status: 401 });
-  }
-  return NextResponse.redirect(new URL("/login", request.url));
+  const decisao = decidirAcesso(pathname, autenticado);
+  if (decisao.acao === "redirecionar") return NextResponse.redirect(new URL(decisao.para, request.url));
+  if (decisao.acao === "nao_autorizado") return NextResponse.json({ erro: "Sessão necessária." }, { status: 401 });
+  return NextResponse.next();
 }
 
+// Só ficam fora do proxy os arquivos internos do Next e os 3 arquivos estáticos públicos, com o nome inteiro.
+// Nada de excluir por extensão: um endereço como /propostas/x.png não pode pular a conferência de sessão.
 export const config = {
-  matcher: [
-    "/((?!_next/static|_next/image|favicon.ico|icon.svg|robots.txt|sitemap.xml|.*\\.(?:svg|png|jpg|jpeg|gif|webp|ico|woff2?)$).*)",
-  ],
+  matcher: ["/((?!_next/static/|_next/image|favicon\\.ico$|icon\\.svg$|raposa\\.svg$).*)"],
 };
