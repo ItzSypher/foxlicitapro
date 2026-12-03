@@ -282,7 +282,7 @@ describe("buscarDetalheCompra", () => {
     });
     const d = await buscarDetalheCompra(CHAVE, { fetchImpl, esperaRetryMs: 0 });
     expect(d?.numeroControle).toBe("10779511000107-1-000235/2026");
-    expect(chamadas).toBe(2);
+    expect(chamadas).toBeGreaterThanOrEqual(2);
   });
 
   it("pagina até 4 páginas de 50 itens", async () => {

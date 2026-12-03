@@ -4,6 +4,7 @@ import { connection } from "next/server";
 import { EsqueletoNumeros } from "@/components/licitacao/numeros";
 import { ChipsSecoes, IndiceSecoes } from "@/components/licitacao/navegacao-secoes";
 import { EsqueletoTopo, esqueletoDaSecao } from "./esqueletos";
+import { LicitacaoForaDoPncp } from "./fora-do-pncp";
 import {
   aquecer,
   SecaoAcervo,
@@ -21,6 +22,7 @@ import {
   SecaoSinais,
   SecaoTexto,
   sessaoDoPedido,
+  situacaoNoPncp,
   TopoLicitacao,
 } from "./secoes";
 
@@ -44,6 +46,10 @@ export default async function LicitacaoPage({ params }: Props) {
   if (!/^\d{14}$/.test(chave.cnpj) || !/^\d{4}$/.test(chave.ano) || !/^\d{1,9}$/.test(chave.sequencial)) notFound();
   const sessao = await sessaoDoPedido();
   aquecer(chave, sessao);
+  const situacao = await situacaoNoPncp(chave, sessao.empresaId);
+  if (situacao.tipo === "fora") {
+    return <LicitacaoForaDoPncp motivo={situacao.motivo} salvo={situacao.salvo} encerrada={situacao.encerrada} linkPncp={situacao.linkPncp} />;
+  }
 
   return (
     <div className="flex min-w-0 flex-col gap-4 pb-20 lg:pb-0">

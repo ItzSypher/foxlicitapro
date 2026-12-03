@@ -12,7 +12,7 @@ import { paraIsoBrasilia } from "./normalize";
 
 const URL_CONSULTA = "https://pncp.gov.br/api/consulta/v1/orgaos";
 const URL_PNCP = "https://pncp.gov.br/api/pncp/v1/orgaos";
-const TIMEOUT_MS = 8000;
+const TIMEOUT_MS = 12000;
 const REVALIDAR_SEGUNDOS = 900;
 const ESPERA_RETRY_MS = 800;
 const POR_PAGINA = 50;
@@ -38,7 +38,7 @@ function esperar(ms: number): Promise<void> {
   return new Promise((resolver) => setTimeout(resolver, ms));
 }
 
-/** Uma chamada com timeout de 8 s e 1 nova tentativa em 429, 5xx ou falha de rede. */
+/** Uma chamada com timeout de 12 s e 1 nova tentativa em 429, 5xx ou falha de rede. */
 async function chamar(url: string, config: Config): Promise<Response> {
   for (let tentativa = 0; ; tentativa += 1) {
     const ultima = tentativa >= 1;
@@ -265,18 +265,40 @@ async function buscarPelaBusca(chave: ChaveCompra, config: Config): Promise<Comp
   return r.ok ? compraDaBusca(r.valor, numero) : null;
 }
 
+/** Resolve com o primeiro resultado ok; null quando todos terminaram sem sucesso. */
+function primeiroOk(tentativas: ReadonlyArray<Promise<Resultado>>): Promise<unknown | null> {
+  return new Promise((resolver) => {
+    let restantes = tentativas.length;
+    for (const t of tentativas) {
+      void t.then((r) => {
+        if (r.ok) resolver(r.valor);
+        restantes -= 1;
+        if (restantes === 0) resolver(null);
+      });
+    }
+  });
+}
+
+/**
+ * Dados gerais: as duas rotas do PNCP (consulta e pncp) correm juntas e vale a primeira que responder,
+ * porque a de consulta às vezes leva mais de 10 s ou cai. Se as duas falharem, tenta a busca do site.
+ * Só lança erro quando nada respondeu; 404/301 nas duas rotas e fora da busca é "não existe" (null).
+ */
 async function buscarGeral(base: string, config: Config, chave: ChaveCompra): Promise<CompraPncp | null> {
-  let resposta = await lerJson(`${URL_CONSULTA}/${base}`, config);
-  if (!resposta.ok && resposta.status === 404) {
-    resposta = await lerJson(`${URL_PNCP}/${base}`, config);
-    if (!resposta.ok && (resposta.status === 404 || resposta.status === 301)) return buscarPelaBusca(chave, config);
+  const tentativas = [lerJson(`${URL_CONSULTA}/${base}`, config), lerJson(`${URL_PNCP}/${base}`, config)];
+  const valor = await primeiroOk(tentativas);
+  if (valor !== null) {
+    const lido = compraSchema.safeParse(valor);
+    if (!lido.success) throw new ErroPncp("Resposta do PNCP fora do formato esperado");
+    return lido.data;
   }
-  if (!resposta.ok) {
-    throw new ErroPncp("O PNCP não respondeu os dados da contratação", resposta.status ?? undefined);
-  }
-  const lido = compraSchema.safeParse(resposta.valor);
-  if (!lido.success) throw new ErroPncp("Resposta do PNCP fora do formato esperado");
-  return lido.data;
+  const respostas = await Promise.all(tentativas);
+  // 3xx ou 4xx (fora o 429) nas duas rotas: o PNCP respondeu que não tem essa compra.
+  const naoExiste = respostas.every((r) => !r.ok && r.status !== null && r.status >= 300 && r.status < 500 && r.status !== 429);
+  const pelaBusca = await buscarPelaBusca(chave, config);
+  if (pelaBusca !== null || naoExiste) return pelaBusca;
+  const status = respostas.find((r): r is { ok: false; status: number | null } => !r.ok)?.status;
+  throw new ErroPncp("O PNCP não respondeu os dados da contratação", status ?? undefined);
 }
 
 interface ItensLidos {

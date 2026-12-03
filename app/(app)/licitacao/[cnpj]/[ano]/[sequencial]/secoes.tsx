@@ -49,7 +49,7 @@ import { listarPrecosRecentes } from "@/db/fornecedores";
 import { lerComissaoPadrao } from "@/db/empresas";
 import { lerFicha } from "@/db/fichas";
 import { lerPreferencias } from "@/db/preferencias";
-import { lerSoftwareDoItem, situacaoNoPipeline } from "@/db/pipeline";
+import { lerDadosItem, lerSoftwareDoItem, situacaoNoPipeline } from "@/db/pipeline";
 import { COOKIE_FRENTE, lerFrente } from "@/lib/frente";
 import { assistenteDisponivel } from "@/lib/gemini";
 import { temPermissao } from "@/core/permissoes";
@@ -88,11 +88,40 @@ function chaveDeCompra(cnpj: string, ano: string, sequencial: string): ChaveComp
   return { cnpj, ano: Number(ano), sequencial: Number(sequencial) };
 }
 
-const detalheDoPedido = cache(async (cnpj: string, ano: string, sequencial: string) => {
+/** Uma só leitura do PNCP por pedido, usada pela checagem da página e pelas seções. */
+const detalheBrutoDoPedido = cache((cnpj: string, ano: string, sequencial: string) => {
   const c = chaveDeCompra(cnpj, ano, sequencial);
-  const detalhe = await detalheGeralEmCache(c.cnpj, c.ano, c.sequencial);
+  return detalheGeralEmCache(c.cnpj, c.ano, c.sequencial);
+});
+
+const detalheDoPedido = cache(async (cnpj: string, ano: string, sequencial: string) => {
+  const detalhe = await detalheBrutoDoPedido(cnpj, ano, sequencial);
   if (detalhe === null) notFound();
   return detalhe;
+});
+
+/**
+ * A página só monta as seções quando o PNCP tem a compra. Sem ela (não publicada, já retirada ou PNCP fora do ar),
+ * devolve o motivo e o que ficou salvo no Pipeline, para a tela mostrar isso no lugar do erro.
+ */
+export type SituacaoPncp =
+  | { tipo: "ok" }
+  | { tipo: "fora"; motivo: "nao-existe" | "falhou"; salvo: OportunidadeComScore | null; encerrada: boolean; linkPncp: string };
+
+export const situacaoNoPncp = cache(async (chave: ChaveUrl, empresaId: string): Promise<SituacaoPncp> => {
+  const c = chaveDeCompra(chave.cnpj, chave.ano, chave.sequencial);
+  let motivo: "nao-existe" | "falhou";
+  try {
+    const detalhe = await detalheBrutoDoPedido(chave.cnpj, chave.ano, chave.sequencial);
+    if (detalhe !== null) return { tipo: "ok" };
+    motivo = "nao-existe";
+  } catch {
+    motivo = "falhou";
+  }
+  const numero = numeroEsperado(chave);
+  const salvo = await noBanco(() => lerDadosItem(empresaId, numero).catch(() => null));
+  const encerrada = salvo !== null && Date.parse(salvo.dataEncerramento) < agoraDoPedido();
+  return { tipo: "fora", motivo, salvo, encerrada, linkPncp: salvo?.linkPncp || `https://pncp.gov.br/app/editais/${c.cnpj}/${c.ano}/${c.sequencial}` };
 });
 
 /** Itens e arquivos: só começam depois dos dados gerais (no máximo 2 chamadas ao PNCP ao mesmo tempo, e nenhuma se a compra não existe). */

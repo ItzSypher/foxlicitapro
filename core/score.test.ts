@@ -111,7 +111,7 @@ describe("foco da empresa", () => {
     const perfil: PerfilEmpresa = { ...PERFIL_ORIGEM, foco: ["Licença de Site"] };
     const maiusculas = calcularScore(oportunidade({ objeto: "LICENCA DE SITE" }), "servicos", AGORA, undefined, perfil);
     expect(maiusculas.foco).toBe("Licença de Site");
-    const plural = calcularScore(oportunidade({ objeto: "Aquisição de licenças de sites" }), "servicos", AGORA, undefined, perfil);
+    const plural = calcularScore(oportunidade({ objeto: "Aquisição de licenças de sites" }), "produtos", AGORA, undefined, perfil);
     expect(plural.foco).toBe("Licença de Site");
   });
 

@@ -665,7 +665,19 @@ const NEGATIVOS_SISTEMA_NAO_TI: readonly Negativo[] = [
   "suspensao",
   "abnt nbr iso",
   "cadeia de suprimento",
+  // Segurança do trabalho e gestão de risco: "programa de gerenciamento de riscos", PGR, PCMSO, laudos.
+  "risco",
+  "pgr",
+  "pcmso",
+  "ppra",
+  "ltcat",
+  "seguranca do trabalho",
+  "saude ocupacional",
 ];
+
+/** "Programa de gerenciamento de riscos", "análise de risco", PGR/PCMSO: não é software, mesmo com "programa" no texto. */
+const PROGRAMA_QUE_NAO_E_TI =
+  /(?<![a-z0-9])(?:programas? (?:\w+ ){0,4}riscos?|(?:analise|avaliacao|gestao|gerenciamento|mapeamento|matriz) de riscos?|pgr|pcmso|ppra|ltcat|seguranca do trabalho|saude ocupacional)(?![a-z0-9])/g;
 
 const NEGATIVOS_POR_CNAE: Readonly<Partial<Record<CodigoCnae, readonly Negativo[]>>> = {
   "61.90-6-99": NEGATIVOS_SISTEMA_NAO_TI,
@@ -786,7 +798,7 @@ export function casarCnaesComForca(objeto: string, perfil: Pick<PerfilEmpresa, "
  */
 export function casarFoco(objeto: string, foco: ReadonlyArray<string>): string | null {
   if (foco.length === 0) return null;
-  const texto = removerSetorDeSistemas(normalizarTexto(objeto));
+  const texto = removerSetorDeSistemas(normalizarTexto(objeto)).replace(PROGRAMA_QUE_NAO_E_TI, " ");
   for (const termo of foco) {
     if (normalizarTexto(termo) === "") continue;
     if (regexDoTermo(termo).test(texto)) return termo;

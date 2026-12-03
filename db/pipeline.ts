@@ -504,3 +504,10 @@ export async function resumoPipeline(empresaId: string): Promise<ResumoPipeline>
   }));
   return montarResumo(agregadas);
 }
+
+/** A oportunidade como foi salva no Pipeline; null se o item não existe ou os dados não batem com o formato. */
+export async function lerDadosItem(empresaId: string, id: string): Promise<OportunidadeComScore | null> {
+  const linhas = await sql`select dados from pipeline_itens where empresa_id = ${empresaId} and id = ${id}`;
+  const lida = oportunidadeComScoreSchema.safeParse(linhas[0]?.dados);
+  return lida.success ? lida.data : null;
+}

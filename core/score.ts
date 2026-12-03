@@ -2,6 +2,7 @@ import { avaliarLimites, capitalNecessario, type LimitesCaixa } from "./caixa";
 import { casarCnaesComForca, casarFoco, normalizarTexto, regexDoTermo, type CasamentoCnae } from "./cnae-keywords";
 import { PERFIL_ORIGEM } from "./empresa";
 import { pontuacaoLocal, type NivelLocal } from "./areas";
+import { naturezaDoObjeto } from "./natureza";
 import { ehMei, type PerfilEmpresa } from "./perfil";
 import type { Criterio, Faixa, Frente, Oportunidade, Score } from "./types";
 
@@ -274,7 +275,10 @@ export function calcularScore(
   const ativos = melhorPrimeiro(casados[frente]);
   const outros = melhorPrimeiro(casados[outraFrente]);
 
-  const foco = casarFoco(o.objeto, perfil.foco);
+  // Compra de bem não vira serviço (e vice-versa) só porque bateu num termo do foco.
+  const natureza = naturezaDoObjeto(o.objeto);
+  const focoCasado = casarFoco(o.objeto, perfil.foco);
+  const foco = natureza === null || natureza === frente ? focoCasado : null;
 
   const criterios: Criterio[] = [
     criterioCnae(frente, ativos, outros),
@@ -302,7 +306,10 @@ export function calcularScore(
   const semCnae = ativos.length === 0 && outros.length === 0;
   const semMatch = semCnae && foco === null;
   // O foco conta como casado na frente ativa.
-  const frenteCasada: Frente | null = ativos.length > 0 || foco !== null ? frente : outros.length > 0 ? outraFrente : null;
+  const casouFrente: Frente | null = ativos.length > 0 || foco !== null ? frente : outros.length > 0 ? outraFrente : null;
+  // Quando o objeto diz o que é ("Aquisição de...", "Prestação de serviços..."), ele manda na frente.
+  const casouAlgo = casouFrente !== null || focoCasado !== null;
+  const frenteCasada: Frente | null = natureza !== null && casouAlgo ? natureza : casouFrente;
 
   const restante = Date.parse(o.dataEncerramento) - agora.getTime();
   const poucoTempo = restante > 0 && restante < MS_POUCO_TEMPO;
