@@ -12,6 +12,7 @@ import { temPermissao } from "@/core/permissoes";
 import { carregarPainelMeta } from "@/db/meta";
 import { idsNoPipeline, itensTravadosNoPipeline, resumoPipeline, type ResumoPipeline } from "@/db/pipeline";
 import { listarPalavrasChave } from "@/db/palavras-chave";
+import { idsDescartados } from "@/db/descartes";
 import { exigirSessao } from "@/lib/sessao";
 import { perfilAtual } from "@/lib/empresa-atual";
 import { lerPreferencias } from "@/db/preferencias";
@@ -46,7 +47,7 @@ export default async function RadarPage({ searchParams }: { searchParams: Promis
   const sessao = await exigirSessao();
   const [preferencias, perfil] = await Promise.all([lerPreferencias(sessao.empresaId), perfilAtual()]);
   const limites: LimitesCaixa = { capitalMaximo: preferencias.capitalMaximo, diasMaximosParado: preferencias.diasMaximosParado };
-  const [resposta, ids, travados, palavras, resumoPipe, meta, desertas] = await Promise.all([
+  const [respostaBruta, ids, travados, palavras, resumoPipe, meta, desertas, descartados] = await Promise.all([
     obterRadar(frente, limites, perfil).catch((): RespostaRadar | null => null),
     idsNoPipeline(sessao.empresaId).catch((): Set<string> => new Set()),
     itensTravadosNoPipeline(sessao.empresaId).catch((): Map<string, string> => new Map()),
@@ -59,7 +60,13 @@ export default async function RadarPage({ searchParams }: { searchParams: Promis
     propostaProntaLigada(process.env.DESERTAS_ATIVA)
       ? listarDesertas(ufsDeColeta(perfil.areas)).catch((): Deserta[] => [])
       : Promise.resolve<Deserta[]>([]),
+    // "Não gostei" da empresa; se falhar, o Radar mostra tudo.
+    idsDescartados(sessao.empresaId).catch((): Set<string> => new Set()),
   ]);
+  const resposta: RespostaRadar | null =
+    respostaBruta && descartados.size > 0
+      ? { ...respostaBruta, oportunidades: respostaBruta.oportunidades.filter((o) => !descartados.has(o.id)) }
+      : respostaBruta;
   const pipeline: PipelinePainel | null = resumoPipe
     ? { ativas: resumoPipe.ativas, emDisputa: resumoPipe.emDisputa.quantidade }
     : null;

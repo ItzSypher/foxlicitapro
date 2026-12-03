@@ -2,7 +2,7 @@
 
 import { memo } from "react";
 import Link from "next/link";
-import { FileCheck } from "lucide-react";
+import { FileCheck, ThumbsDown } from "lucide-react";
 import { useFaixaRolavel } from "@/components/ui/usar-faixa-rolavel";
 import type { OportunidadeComScore } from "@/core/types";
 import { resumirObjeto } from "@/core/objeto";
@@ -27,6 +27,8 @@ interface Props {
   /** Id do rascunho que o assistente montou para esta oportunidade; mostra o selo "Proposta pronta" */
   propostaProntaId?: string;
   onAbrir: (item: OportunidadeComScore) => void;
+  /** "Não gostei": tira a oportunidade do Radar; sem ele o botão não aparece */
+  onNaoGostei?: (item: OportunidadeComScore) => void;
 }
 
 const BADGE = "inline-flex h-6 shrink-0 items-center gap-1 rounded-full px-2 text-xs font-medium whitespace-nowrap";
@@ -48,7 +50,23 @@ function PrazoBadge({ encerramentoIso, agoraInicial }: { encerramentoIso: string
   );
 }
 
-function CardOportunidadeBase({ item, indice, agoraInicial, motivos, propostaProntaId, onAbrir }: Props) {
+/** Botão discreto no rodapé do card, acima da camada que abre o detalhe. */
+function BotaoNaoGostei({ item, onNaoGostei }: { item: OportunidadeComScore; onNaoGostei?: (item: OportunidadeComScore) => void }) {
+  if (!onNaoGostei) return null;
+  return (
+    <button
+      type="button"
+      onClick={() => onNaoGostei(item)}
+      aria-label="Não gostei: tirar do Radar"
+      title="Não gostei: tirar do Radar"
+      className="relative z-10 ml-auto inline-flex size-9 shrink-0 items-center justify-center rounded-control text-muted-foreground outline-none hover:bg-active hover:text-ink focus-visible:ring-2 focus-visible:ring-brand"
+    >
+      <ThumbsDown aria-hidden="true" className="size-4" />
+    </button>
+  );
+}
+
+function CardOportunidadeBase({ item, indice, agoraInicial, motivos, propostaProntaId, onAbrir, onNaoGostei }: Props) {
   const cor = TEXTO_FAIXA[item.score.faixa];
   const faixaBadges = useFaixaRolavel<HTMLDivElement>();
   const objeto = resumirObjeto(item.objeto);
@@ -121,6 +139,7 @@ function CardOportunidadeBase({ item, indice, agoraInicial, motivos, propostaPro
             {item.municipio}/{item.uf} · {nomeModalidade(item.modalidadeId)}
           </span>
           <SeloFonte linkOrigem={item.linkOrigem} linkAlerta={item.linkAlerta} className="shrink-0" />
+          <BotaoNaoGostei item={item} onNaoGostei={onNaoGostei} />
         </span>
 
         {primeiroMotivo ? <Motivos motivos={primeiroMotivo} /> : null}
@@ -175,6 +194,7 @@ function CardOportunidadeBase({ item, indice, agoraInicial, motivos, propostaPro
             {item.municipio}/{item.uf} · {nomeModalidade(item.modalidadeId)}
           </span>
           <SeloFonte linkOrigem={item.linkOrigem} linkAlerta={item.linkAlerta} className="shrink-0" />
+          <BotaoNaoGostei item={item} onNaoGostei={onNaoGostei} />
         </span>
 
         {propostaProntaId ? (

@@ -3,7 +3,7 @@
 import { useCallback, useEffect, useMemo, useOptimistic, useRef, useState, useTransition } from "react";
 import Link from "next/link";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
-import { RefreshCw } from "lucide-react";
+import { RefreshCw, ThumbsDown } from "lucide-react";
 import { atualizarRadarAgora, definirFrente } from "@/app/(app)/actions";
 import { adicionarUfAoRadarAction } from "@/app/(app)/empresa/actions";
 import { Button } from "@/components/ui/button";
@@ -32,6 +32,8 @@ import {
 import { POR_PAGINA_PADRAO, type PaginaRadar } from "@/lib/radar-pagina";
 import { cn } from "@/lib/utils";
 import { CardOportunidade } from "./card-oportunidade";
+import { Toast, type DadosToast } from "@/components/ui/toast";
+import { desfazerNaoGosteiAction, naoGosteiAction } from "@/app/(app)/radar/descartes-actions";
 import { DetalheSheet } from "./detalhe-sheet";
 import { AvisoFalhaParcial, EstadoErro, EstadoVazio } from "./estados";
 import { BarraFiltros, BotaoFiltros } from "./filtros";
@@ -415,6 +417,47 @@ export function RadarView({
   }, []);
   const fecharDetalhe = useCallback(() => setDetalheAberto(false), []);
 
+  // "Não gostei": some na hora; o servidor grava e a página se refaz (contagens e paginação) em segundo plano.
+  const [descartadas, setDescartadas] = useState<ReadonlySet<string>>(new Set());
+  const [toast, setToast] = useState<DadosToast | null>(null);
+  const fecharToast = useCallback(() => setToast(null), []);
+  const naoGostei = useCallback(
+    (item: OportunidadeComScore) => {
+      setDescartadas((atual) => new Set(atual).add(item.id));
+      setDetalheAberto(false);
+      const voltar = () =>
+        setDescartadas((atual) => {
+          const nova = new Set(atual);
+          nova.delete(item.id);
+          return nova;
+        });
+      void naoGosteiAction(item.id, item.objeto).then((r) => {
+        if (!r.ok) {
+          voltar();
+          setToast({ id: `erro-${item.id}-${Date.now()}`, texto: r.erro });
+          return;
+        }
+        setToast({
+          id: `fora-${item.id}-${Date.now()}`,
+          texto: "Tirada do Radar.",
+          acao: {
+            rotulo: "Desfazer",
+            aoClicar: () => {
+              voltar();
+              void desfazerNaoGosteiAction(item.id).then(() => router.refresh());
+            },
+          },
+        });
+        router.refresh();
+      });
+    },
+    [router],
+  );
+  const itensVisiveis = useMemo(
+    () => (dados ? dados.itens.filter((i) => !descartadas.has(i.id)) : []),
+    [dados, descartadas],
+  );
+
   function escolherFrente(nova: Frente) {
     if (nova === frenteOtimista) return;
     iniciar(async () => {
@@ -593,7 +636,7 @@ export function RadarView({
                     pendente && "opacity-60",
                   )}
                 >
-                  {dados.itens.map((item, indice) => (
+                  {itensVisiveis.map((item, indice) => (
                     <li key={item.id} className="flex">
                       <CardOportunidade
                         item={item}
@@ -602,6 +645,7 @@ export function RadarView({
                         motivos={dados.motivos[item.id]}
                         propostaProntaId={dados.prontas[item.id]}
                         onAbrir={abrirDetalhe}
+                        onNaoGostei={naoGostei}
                       />
                     </li>
                   ))}
@@ -617,7 +661,7 @@ export function RadarView({
                       pendente && "opacity-60",
                     )}
                   >
-                    {dados.itens.map((item, indice) => (
+                    {itensVisiveis.map((item, indice) => (
                       <li key={item.id}>
                         <LinhaOportunidade
                           item={item}
@@ -651,12 +695,27 @@ export function RadarView({
             aberto={detalheAberto}
             onFechar={fecharDetalhe}
             agoraInicial={agoraInicial}
-            acoesExtras={aberta && renderAcoes ? renderAcoes(aberta) : null}
+            acoesExtras={
+              aberta ? (
+                <>
+                  {renderAcoes ? renderAcoes(aberta) : null}
+                  <button
+                    type="button"
+                    onClick={() => naoGostei(aberta)}
+                    className="inline-flex h-11 items-center gap-2 rounded-control border border-border px-4 text-sm font-medium text-ink outline-none hover:bg-active focus-visible:ring-2 focus-visible:ring-brand"
+                  >
+                    <ThumbsDown aria-hidden="true" className="size-4" />
+                    Não gostei
+                  </button>
+                </>
+              ) : null
+            }
           />
         </>
       ) : (
         <EstadoErro />
       )}
+      <Toast toast={toast} aoFechar={fecharToast} />
     </div>
   );
 }

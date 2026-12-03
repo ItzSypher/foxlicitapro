@@ -11,6 +11,8 @@ export interface DadosToast {
   texto: string;
   /** Caminho com "Ver", opcional */
   link?: string | null;
+  /** Botão de ação, como "Desfazer" */
+  acao?: { rotulo: string; aoClicar: () => void } | null;
 }
 
 /** Tempo até o aviso sumir sozinho. */
@@ -52,6 +54,18 @@ export function Toast({ toast, aoFechar }: { toast: DadosToast | null; aoFechar:
               >
                 Ver
               </Link>
+            ) : null}
+            {toast.acao ? (
+              <button
+                type="button"
+                onClick={() => {
+                  toast.acao?.aoClicar();
+                  aoFechar();
+                }}
+                className="inline-flex h-11 shrink-0 items-center rounded-control px-2 text-sm font-medium text-brand outline-none hover:underline focus-visible:ring-2 focus-visible:ring-brand"
+              >
+                {toast.acao.rotulo}
+              </button>
             ) : null}
             <button
               type="button"
