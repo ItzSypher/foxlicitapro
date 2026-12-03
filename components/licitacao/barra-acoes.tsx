@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { Calculator, ExternalLink, FilePlus2, Sparkles } from "lucide-react";
 import { BotaoAssistente } from "@/components/licitacao/botao-assistente";
+import { BotaoCompartilhar } from "@/components/licitacao/botao-compartilhar";
 import { BotaoSalvarPipeline } from "@/components/pipeline/botao-salvar";
 import type { OportunidadeComScore } from "@/core/types";
 import type { ChaveCompra } from "@/core/types-detalhe";
@@ -15,6 +16,8 @@ const PRIMARIO =
 
 interface Props {
   chave: ChaveCompra;
+  /** Objeto resumido, usado no texto de compartilhar */
+  titulo: string;
   numeroControle: string;
   linkPncp: string;
   linkOrigem: string | null;
@@ -29,9 +32,22 @@ interface Props {
   podeUsarAssistente: boolean;
 }
 
-function Secundarias({ numeroControle, linkPncp, linkOrigem, salvo }: Pick<Props, "numeroControle" | "linkPncp" | "linkOrigem" | "salvo">) {
+function Secundarias({
+  chave,
+  titulo,
+  numeroControle,
+  linkPncp,
+  linkOrigem,
+  salvo,
+}: Pick<Props, "chave" | "titulo" | "numeroControle" | "linkPncp" | "linkOrigem" | "salvo">) {
   return (
     <>
+      <BotaoCompartilhar
+        titulo={titulo}
+        linkPncp={linkPncp}
+        caminho={`/licitacao/${chave.cnpj}/${chave.ano}/${chave.sequencial}`}
+        className={SECUNDARIO}
+      />
       {salvo ? (
         <Link href={`/calculadora?item=${encodeURIComponent(numeroControle)}`} className={SECUNDARIO}>
           <Calculator aria-hidden="true" className="size-4" />
@@ -62,7 +78,7 @@ function Secundarias({ numeroControle, linkPncp, linkOrigem, salvo }: Pick<Props
  * Telefone: "Criar proposta" e "Salvar" ficam numa barra fixa acima da navegação inferior;
  * Cotar, PNCP e sistema de origem vêm numa linha na página. Desktop: tudo numa linha só.
  */
-export function BarraAcoes({ chave, numeroControle, linkPncp, linkOrigem, oportunidade, salvo, travado = null, podeCriarProposta, podeUsarAssistente }: Props) {
+export function BarraAcoes({ chave, titulo, numeroControle, linkPncp, linkOrigem, oportunidade, salvo, travado = null, podeCriarProposta, podeUsarAssistente }: Props) {
   const compra = `${chave.cnpj}-${chave.ano}-${chave.sequencial}`;
   // Sem chave configurada, ou sem permissão, o botão não existe e a barra fica como sempre foi.
   const assistente = assistenteDisponivel() && podeUsarAssistente;
@@ -83,12 +99,12 @@ export function BarraAcoes({ chave, numeroControle, linkPncp, linkOrigem, oportu
         ) : null}
         {oportunidade ? <BotaoSalvarPipeline item={oportunidade} salvo={salvo} travado={travado} /> : null}
         <div className="hidden lg:contents">
-          <Secundarias numeroControle={numeroControle} linkPncp={linkPncp} linkOrigem={linkOrigem} salvo={salvo} />
+          <Secundarias chave={chave} titulo={titulo} numeroControle={numeroControle} linkPncp={linkPncp} linkOrigem={linkOrigem} salvo={salvo} />
         </div>
       </div>
       <div className="flex flex-wrap gap-2 lg:hidden">
         {assistente ? <BotaoAssistente compra={compra} /> : null}
-        <Secundarias numeroControle={numeroControle} linkPncp={linkPncp} linkOrigem={linkOrigem} salvo={salvo} />
+        <Secundarias chave={chave} titulo={titulo} numeroControle={numeroControle} linkPncp={linkPncp} linkOrigem={linkOrigem} salvo={salvo} />
       </div>
     </>
   );

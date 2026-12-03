@@ -1,0 +1,97 @@
+{
+  "schemaVersion": 2,
+  "generatedAt": "2026-12-03T23:30:00-03:00",
+  "title": "Design System: FoxLicita Pro, página pública",
+  "extensions": {
+    "colorMeta": {
+      "fox-orange": {
+        "role": "primary",
+        "displayName": "Laranja Fox",
+        "tonalRamp": ["#140800", "#1a100a", "#24140b", "#2c1806", "#3a1d0a", "#5a3013", "#6e330a", "#6e3c10", "#b5560a", "#f57e11", "#ff8a24", "#ff9638", "#ffa04a", "#ffab5c", "#ffc069", "#ffd2a6", "#fff3e6"]
+      },
+      "night": {
+        "role": "neutral",
+        "displayName": "Noite quente",
+        "tonalRamp": ["#080504", "#090605", "#0a0705", "#0b0705", "#0c0806", "#0d0806", "#0d0906", "#0e0a07", "#100a07", "#110a06", "#110a07", "#120a06", "#120b07", "#120c08", "#130b07", "#130c08", "#140b06", "#150b06", "#150d08", "#170e08", "#1c1410", "#1d1510", "#2a1d15", "#3a2a20", "#3b2617", "#3d2a1e", "#6b4a34"]
+      },
+      "ink": {
+        "role": "neutral",
+        "displayName": "Tinta",
+        "tonalRamp": ["#ffffff", "#f7f1ea", "#f3dfcc", "#ecd6c2", "#b9ab9e", "#a39689", "#8f8173", "#6f6256", "#0a0a0a"]
+      },
+      "ok": {
+        "role": "semantic",
+        "displayName": "Vale",
+        "tonalRamp": ["#12351f", "#15332a", "#1f3a2d", "#5fd08f", "#6be39b", "#7fd6a8", "#9fc5b4"]
+      },
+      "alert": {
+        "role": "semantic",
+        "displayName": "Prazo",
+        "tonalRamp": ["#3a1410", "#5a2418", "#ff7a66", "#ff9d8a", "#ffb3a3"]
+      }
+    },
+    "typographyMeta": {
+      "display": { "displayName": "Título principal", "purpose": "Só o h1 do topo; primeira linha clara, segunda laranja, sobe linha a linha ao carregar." },
+      "heading": { "displayName": "Título de seção", "purpose": "Duas linhas, a segunda em laranja, peso 500." },
+      "title": { "displayName": "Título de bloco", "purpose": "Linhas alternadas, chamada final e cartão grande do bento." },
+      "card-title": { "displayName": "Título de cartão", "purpose": "Cartões do bento, passos e planos." },
+      "lead": { "displayName": "Apoio", "purpose": "Frase sob o título." },
+      "body": { "displayName": "Texto", "purpose": "Texto corrido e controles." },
+      "small": { "displayName": "Nota", "purpose": "Legendas, notas e rótulos de campo." },
+      "micro": { "displayName": "Miúdo", "purpose": "Só dentro dos fragmentos do sistema." }
+    },
+    "shadows": [
+      { "name": "flutua", "value": "drop-shadow(0 24px 30px rgb(0 0 0 / 0.65))", "purpose": "Só os cartões soltos em volta do painel no topo." },
+      { "name": "luz-baixo", "value": "radial-gradient na borda de baixo em #f57e11 com opacidade baixa", "purpose": "Cartões acesos por baixo." }
+    ],
+    "motion": [
+      { "name": "ease-out", "value": "cubic-bezier(0.22, 1, 0.36, 1)", "purpose": "Transições de estado." },
+      { "name": "ease-expo", "value": "cubic-bezier(0.16, 1, 0.3, 1)", "purpose": "Título que sobe, facho que desce, entradas." },
+      { "name": "palco-scrub", "value": "rotateX 18deg → 0, scale 0.94 → 1, ligado à rolagem, só acima de 1180px", "purpose": "Momento principal da página." },
+      { "name": "passos", "value": "linha scaleX 0 → 1 ligada à rolagem; cada passo acende ao ser alcançado", "purpose": "Sequência dos quatro passos." },
+      { "name": "entrada", "value": "y 24 → 0, opacidade 0.45 → 1, uma vez, a 88% da tela", "purpose": "Seções abaixo do topo." }
+    ],
+    "breakpoints": [
+      { "name": "cartoes-em-grade", "value": "1180px" },
+      { "name": "uma-coluna", "value": "900px" },
+      { "name": "celular", "value": "560px" }
+    ]
+  },
+  "components": [
+    {
+      "name": "Botão principal",
+      "kind": "button",
+      "refersTo": "button-primary",
+      "description": "Ação principal: pedir teste.",
+      "html": "<button class=\"ds-btn\">Pedir teste grátis →</button>",
+      "css": ".ds-btn { background: #f57e11; color: #140800; border: 0; border-radius: 999px; height: 48px; padding: 0 22px; font: 600 15px 'IBM Plex Sans', sans-serif; } .ds-btn:hover { background: #ffa04a; }"
+    },
+    {
+      "name": "Campo",
+      "kind": "input",
+      "refersTo": "input",
+      "description": "Campo do pedido de teste.",
+      "html": "<input class=\"ds-in\" placeholder=\"21 99999-0000\">",
+      "css": ".ds-in { background: #100a07; color: #f7f1ea; border: 1px solid #3d2a1e; border-radius: 14px; height: 48px; padding: 0 14px; font: 16px 'IBM Plex Sans', sans-serif; } .ds-in:focus { outline: none; border-color: #f57e11; }"
+    },
+    {
+      "name": "Cartão aceso",
+      "kind": "card",
+      "refersTo": "card-lit",
+      "description": "Cartão do bento, dos passos e dos planos, aceso por baixo.",
+      "html": "<div class=\"ds-card\"><h3>Ficha do edital</h3><p>O que pedem, o que você já tem e o que falta.</p></div>",
+      "css": ".ds-card { background: radial-gradient(120% 60% at 50% 110%, rgb(245 126 17 / 0.28), transparent 60%), #130c08; color: #f7f1ea; border: 1px solid #2a1d15; border-radius: 20px; padding: 28px; font-family: 'IBM Plex Sans', sans-serif; } .ds-card p { color: #b9ab9e; }"
+    }
+  ],
+  "narrative": {
+    "northStar": "O turno da noite",
+    "overview": "Noite quente, cartões acesos por baixo em laranja, um facho sobre o título e o sistema trabalhando sob a luz, cercado de pedaços soltos dele.",
+    "keyCharacteristics": ["Títulos em duas linhas, a segunda laranja", "Toda luz tem fonte", "Telas reais com dados de exemplo"],
+    "rules": [
+      { "name": "Um laranja por grupo", "body": "Em cada lista ou grade, só um item é aceso de laranja.", "section": "colors" },
+      { "name": "Luz com fonte", "body": "Brilho vem de baixo do cartão, de cima do painel final ou do facho; nunca contorno decorativo.", "section": "colors" }
+    ],
+    "dos": ["Provar cada promessa com a tela do sistema", "Primeira tela inteira visível sem esperar animação"],
+    "donts": ["Rótulo acima do título", "Itálico ou texto em gradiente", "Preço antes de decidido", "Foto de banco de imagem", "Depoimento ou número inventado"]
+  }
+}

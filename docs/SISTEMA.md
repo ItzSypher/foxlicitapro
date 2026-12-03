@@ -1,6 +1,6 @@
 # FoxLicita Pro
 
-Documento interno. Atualizado em 23/11/2026. A versão pública (sem a parte técnica) fica em https://licitapro.foxtisolutions.com.br/documentacao. Parte 1 é o produto; parte 2 é a técnica.
+Documento interno. Atualizado em 03/12/2026. Onde roda cada parte (banco, hospedagem, rotinas): `docs/ONDE-ESTA-TUDO.md`. A versão pública (sem a parte técnica) fica em https://licitapro.foxtisolutions.com.br/documentacao. Parte 1 é o produto; parte 2 é a técnica.
 
 ---
 
@@ -20,7 +20,7 @@ Serviço de **acompanhamento de licitações no CNPJ do cliente**. O sistema ach
 |---|---|
 | **Radar** | Licitações abertas do ramo, com nota e selos (Seu foco, Caixa baixo/médio/alto, ~R$ antes de receber), filtros (estados, valor, modalidade, fonte, Pouco caixa e "Caixa até R$ X"), busca por palavra e busca direta no PNCP. Abas de novas, fechando e desertas. Resumo do dia compacto. |
 | **Pipeline** | Quadro por etapa até o resultado, ordenado por prazo, com alerta do que fecha hoje sem proposta e vista "Por prazo". Item novo já entra com o responsável padrão (gestor). Adicionar pelo link do PNCP (na tela ou mandando "analisar <link>" no WhatsApp). Item em Disputa conta para a meta da semana. Cabeçalho enxuto (meta da semana numa linha, filtros, vista e link na mesma fileira) para o quadro ocupar o resto da tela. |
-| **Licitação** | Cartão Números no topo (valor, preço alvo, caixa, dias sem receber; para o dono, lucro × prejuízo com a comissão e o preço mínimo sem prejuízo), caminho do dinheiro compacto, ficha com exigências em ✓/⚠, itens, arquivos e acervo. Resumo, sinais, texto, nota, semelhantes e concorrentes começam recolhidos. A calculadora fica só como link. |
+| **Licitação** | Botão Compartilhar (título, link do edital no PNCP e link no sistema; no celular abre a folha de compartilhar, no computador copia o texto) e WhatsApp. Cartão Números no topo (valor, preço alvo, caixa, dias sem receber; para o dono, lucro × prejuízo com a comissão e o preço mínimo sem prejuízo), caminho do dinheiro compacto, ficha com exigências em ✓/⚠, itens, arquivos e acervo. Resumo, sinais, texto, nota, semelhantes e concorrentes começam recolhidos. A calculadora fica só como link. |
 | **Propostas** | Proposta com dados e assinatura da empresa, revisão e aprovação (ao subir para revisão o dono recebe no WhatsApp o link de leitura sem login, o link do sistema e o botão Aprovar; ao aprovar, o gestor é avisado), envio com comprovante, proposta feita fora do sistema, resultado lido do PNCP. Rascunho automático para as 3 melhores que fecham em até 5 dias. |
 | **Custo na proposta** | Cada item tem custo unitário interno (não sai no documento nem no link de leitura). A barra mostra receita, custo e margem; o dono vê também a comissão e o resultado. Com prejuízo ou custo faltando, enviar para revisão pede confirmação, e o aviso do WhatsApp ao dono traz "Prejuízo de R$ X". O assistente só preenche custo com cotação salva ou preço de fornecedor. |
 | **Acervo** | Atestados, notas fiscais, contratos e certidões (PDF ou imagem até 4 MB) com área, cliente, período, valor e validade. A licitação sugere o que do acervo serve. |
@@ -116,7 +116,9 @@ Na licitação, o cartão "Caminho do dinheiro" mostra o caminho do dinheiro (em
 
 ## Página pública
 
-`/documentacao` é pública e indexável (visão geral, lógica e operação). A seção técnica só aparece para superadmin. `robots.txt` libera só `/documentacao` e `/login`; o resto do sistema não é indexado.
+`/` é a página de apresentação para quem não entrou (`components/landing/`). Fundo de noite quente, um facho de luz laranja sobre o título e cartões acesos por baixo. No topo: título, frase e campo de WhatsApp com "Pedir teste grátis" (leva ao formulário já preenchido); embaixo, o painel do sistema com dados de exemplo cercado de pedaços dele (mensagem no WhatsApp, selo Vale, prazo), que se endireita ao rolar só em tela larga, e a faixa de números (7h, 0–100, 24 h e 2 h, R$ 0). Depois: "portal x FoxLicita", bento (conta "vale ou não vale" interativa, prazo com contagem, ficha do edital, fontes, resultados do mês), quatro passos que acendem em ordem, para quem (empresa/MEI e consultor; revenda só por indicação), planos sem valor (por usuário, sem taxa de implantação), perguntas, o **formulário de pedido de teste** e rodapé. Quem já entrou vai direto para o Radar (`proxy.ts`). Regras visuais em `DESIGN.md`. Prints: `docs/prints/landing-desktop.png` e `docs/prints/landing-celular.png`.
+
+**Pedido de teste** (`components/landing/actions.ts`, validação em `core/pedido-teste.ts`): valida nome, empresa, CNPJ (dígitos), WhatsApp com DDD, ramo e estados; campo-armadilha e tempo mínimo contra robô; 5 pedidos por IP a cada 15 min. Com `PEDIDOS_TESTE_EMAIL` e o envio de e-mail configurados (`RESEND_API_KEY` + `RESEND_FROM`), o pedido chega por e-mail; sem isso, a pessoa recebe a mensagem pronta para enviar no WhatsApp da Fox. O número fica em `components/landing/contato.ts`. Direção visual em `PRODUCT.md`, `DESIGN.md` e `.impeccable/surfaces/`. `/documentacao` é pública e indexável (visão geral, lógica e operação); a seção técnica só aparece para superadmin. `robots.txt` libera `/`, `/documentacao` e `/login`; o resto do sistema não é indexado.
 
 ## Rapidez
 

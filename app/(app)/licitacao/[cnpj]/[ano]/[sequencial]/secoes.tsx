@@ -312,6 +312,7 @@ export async function TopoLicitacao({ chave }: { chave: ChaveUrl }) {
       />
       <BarraAcoes
         chave={d.detalhe.chave}
+        titulo={resumirObjeto(d.detalhe.objeto) || "Licitação"}
         numeroControle={d.detalhe.numeroControle}
         linkPncp={d.detalhe.linkPncp}
         linkOrigem={d.detalhe.linkOrigem}

@@ -1,3 +1,4 @@
+import Link from "next/link";
 import {
   BellRing,
   Briefcase,
@@ -31,6 +32,13 @@ export function VisaoGeral() {
           O FoxLicita Pro é um serviço de <strong className="font-semibold text-ink">acompanhamento de licitações no CNPJ do cliente</strong>.
           O sistema acha as licitações do ramo da empresa, organiza a disputa do começo ao resultado e avisa as pessoas certas pelo
           WhatsApp. Um gestor de licitação opera o dia a dia; o dono da empresa acompanha.
+        </p>
+        <p>
+          A apresentação do serviço, com a conta de exemplo e as perguntas frequentes, fica na{" "}
+          <Link href="/" className="font-semibold text-ink underline underline-offset-2">
+            página inicial
+          </Link>
+          .
         </p>
       </Cartao>
 
@@ -236,6 +244,7 @@ const PASSOS: ReadonlyArray<{ titulo: string; icone: typeof Radar; itens: Readon
       "Abra as abas Novas, Fechando e Desertas e filtre por estado, valor, modalidade ou palavra.",
       "Priorize as notas altas. Abra a licitação para ver edital, itens, ficha resumida, semelhantes em outros órgãos e concorrentes.",
       "Mande para o Pipeline as que valem a disputa.",
+      "Para mostrar uma licitação a um sócio ou cliente, use Compartilhar na página dela: vai o título, o link do edital no PNCP e o link no sistema (no celular abre o WhatsApp e os outros apps; no computador o texto é copiado).",
     ],
   },
   {

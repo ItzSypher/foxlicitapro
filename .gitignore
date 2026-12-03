@@ -48,3 +48,6 @@ AGENTS.md
 .env*
 !.env.example
 entregas/
+
+.impeccable/config.local.json
+.impeccable/review/

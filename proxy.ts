@@ -5,6 +5,12 @@ import { COOKIE_SESSAO, lerToken } from "@/lib/auth";
 export async function proxy(request: NextRequest) {
   const { pathname } = request.nextUrl;
 
+  // Página pública: quem não entrou vê a apresentação; quem entrou vai direto para o Radar.
+  if (pathname === "/") {
+    const entrou = (await lerToken(request.cookies.get(COOKIE_SESSAO)?.value, process.env.APP_SECRET)) !== null;
+    return entrou ? NextResponse.redirect(new URL("/radar", request.url)) : NextResponse.next();
+  }
+
   // Proposta compartilhada por link: pública, só leitura; o token no endereço é a credencial.
   if (pathname.startsWith("/p/")) return NextResponse.next();
 
