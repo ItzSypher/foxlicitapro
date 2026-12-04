@@ -10,7 +10,7 @@ export const MENSALIDADE_REFERENCIA = 900;
 /** Revenda: 30% recorrente sobre o valor pago, enquanto o cliente pagar (docs/MODELO-NEGOCIO.md, seção 4). */
 export const COMISSAO = 0.3;
 
-/** Desligado: resultado em proporção ("mensalidades inteiras por mês"). Ligado: resultado em R$. */
+/** Desligado: a página mostra só quantas mensalidades caem por mês, sem percentual e sem valor. Ligado: resultado em R$ (decisão do dono, e mostra a parte do parceiro). */
 export const MOSTRAR_VALORES: boolean = false;
 
 /** Limites do seletor de empresas indicadas. */

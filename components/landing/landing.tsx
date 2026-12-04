@@ -9,6 +9,7 @@ import { ArrowRight, Check, MessageCircle, Minus, Moon, Plus, Sun } from "lucide
 import "./landing.css";
 import { ContaVale, PainelSistema, TelaFicha, TelaZap } from "./telas";
 import { Bento, ligarBento } from "./bento";
+import { Orbe } from "./mercurio";
 import { EdgesStage } from "./edges-stage";
 import { Parceiro } from "./parceiro";
 import { FormularioTeste } from "./formulario-teste";
@@ -22,7 +23,7 @@ const ETAPAS = ["Radar", "Ficha", "Conta", "WhatsApp"] as const;
 const LEGENDAS = [
   {
     titulo: "A ficha lê o edital",
-    texto: "O que o edital pede, o que você já tem e o que falta, antes de você se comprometer.",
+    texto: "Lê o edital inteiro, aponta as pegadinhas e confere o que bate com o CNPJ da sua empresa, antes de você se comprometer.",
   },
   {
     titulo: "A conta diz se vale",
@@ -87,7 +88,11 @@ const PERGUNTAS = [
   },
   {
     p: "De onde vêm as licitações?",
-    r: "Do PNCP, o portal nacional, e também de diários oficiais, portais de compras dos estados e sites de prefeituras. A partir de abril de 2027 as prefeituras pequenas também passam a publicar no PNCP.",
+    r: "Temos integração com os principais portais de licitação e consultamos o PNCP, o portal nacional, direto por API. Também entram diários oficiais e sites de prefeituras. A partir de abril de 2027 as prefeituras pequenas também passam a publicar no PNCP.",
+  },
+  {
+    p: "Posso conversar com o FoxLicita pelo WhatsApp?",
+    r: "Pode. O FoxLicita Pro tem um bot de WhatsApp que recebe as suas mensagens e responde por ali: manda a lista das 7h, abre a ficha da licitação e registra a sua aprovação. É o número oficial da Fox, sem aplicativo novo.",
   },
   {
     p: "Nunca vendi para o governo. Serve para mim?",
@@ -139,6 +144,15 @@ function lerFixa() {
   return window.matchMedia(CONSULTA_FIXA).matches;
 }
 
+/* A pílula do topo só abre depois que a página desce um pouco. */
+function assinarRolagem(aviso: () => void) {
+  window.addEventListener("scroll", aviso, { passive: true });
+  return () => window.removeEventListener("scroll", aviso);
+}
+function lerRolou() {
+  return window.scrollY > 160;
+}
+
 function Raposa({ tamanho, className }: { tamanho: number; className?: string }) {
   return (
     <Image
@@ -188,11 +202,14 @@ function Titulo({ id, linhas }: { id: string; linhas: [string, string] }) {
   );
 }
 
-/** Tela de carregamento curta: a raposa aparece e a página sobe. Só CSS: se o JS falhar, ela some igual. */
+/** Carregamento: só a raposa se enchendo de cor e voando até o canto, onde vira o botão do topo. Só CSS: se o JS falhar, ela some igual. */
 function Carga() {
   return (
     <div className="lp-carga" aria-hidden="true">
-      <Raposa tamanho={72} className="lp-cargaRaposa" />
+      <span className="lp-cargaFox">
+        <Raposa tamanho={26} className="lp-cargaBase" />
+        <Raposa tamanho={26} className="lp-cargaCheia" />
+      </span>
     </div>
   );
 }
@@ -232,6 +249,24 @@ export function Landing() {
   // No servidor o tema é o escuro; depois da hidratação vale o que o script gravou no <html>.
   const tema = useSyncExternalStore(assinarTema, lerTema, (): Tema => "escuro");
   const telaLarga = useSyncExternalStore(assinarFixa, lerFixa, () => false);
+  const rolou = useSyncExternalStore(assinarRolagem, lerRolou, () => false);
+  const [menu, setMenu] = useState(false);
+  const [digitado, setDigitado] = useState({ k: "", nome: "", empresa: "" });
+
+  // Menu do celular: Esc fecha e a página de trás não rola.
+  useEffect(() => {
+    if (!menu) return;
+    const fechar = (e: KeyboardEvent) => {
+      if (e.key === "Escape") setMenu(false);
+    };
+    window.addEventListener("keydown", fechar);
+    const antes = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+    return () => {
+      window.removeEventListener("keydown", fechar);
+      document.body.style.overflow = antes;
+    };
+  }, [menu]);
 
   useEffect(() => {
     const dono = raiz.current;
@@ -278,7 +313,7 @@ export function Landing() {
               defaults: { ease: "none" },
               scrollTrigger: {
                 trigger: palco,
-                start: () => `top ${dono.querySelector<HTMLElement>(".lp-nav")?.offsetHeight ?? 68}px`,
+                start: "top 12px", // o mesmo respiro do topo (--lp-nav no CSS)
                 end: () => `+=${Math.round(window.innerHeight * 3.2)}`,
                 pin: true,
                 scrub: 0.6,
@@ -406,6 +441,17 @@ export function Landing() {
 
   const outroTema = tema === "escuro" ? "claro" : "escuro";
 
+  // O que a pessoa digita no pedido aparece na mensagem de exemplo das 7h. Vale só para o formulário em tela (a chave muda quando ele recomeça).
+  const chaveForm = `${perfil}-${zapTopo}`;
+  const nomeDigitado = digitado.k === chaveForm ? digitado.nome.trim().split(/\s+/)[0] : "";
+  const empresaDigitada = digitado.k === chaveForm ? digitado.empresa.trim() : "";
+  function aoDigitar(e: FormEvent<HTMLDivElement>) {
+    const alvo = e.target;
+    if (!(alvo instanceof HTMLInputElement)) return;
+    if (alvo.id === "pedido-nome") setDigitado((d) => ({ k: chaveForm, nome: alvo.value.slice(0, 60), empresa: d.k === chaveForm ? d.empresa : "" }));
+    if (alvo.id === "pedido-empresa") setDigitado((d) => ({ k: chaveForm, nome: d.k === chaveForm ? d.nome : "", empresa: alvo.value.slice(0, 60) }));
+  }
+
   return (
     <>
       <script suppressHydrationWarning dangerouslySetInnerHTML={{ __html: SCRIPT_TEMA }} />
@@ -415,33 +461,63 @@ export function Landing() {
           Ir para o pedido de teste
         </a>
 
-        <header className="lp-nav">
-          <div className="lp-navDentro">
-            <Link href="/" className="lp-marcaNav" aria-label="FoxLicita Pro, início">
-              <Raposa tamanho={26} />
-              <span>
-                FoxLicita <em>Pro</em>
-              </span>
-            </Link>
-            <nav aria-label="Seções" className="lp-navLinks">
-              <a href="#recursos">Recursos</a>
-              <a href="#planos">Planos</a>
-              <a href="#parceiro">Parceiros</a>
-              <a href="#perguntas">Perguntas</a>
-            </nav>
-            <div className="lp-navAcoes">
-              <button type="button" className="lp-tema" onClick={trocarTema} aria-label={`Mudar para o tema ${outroTema}`} title={`Tema ${outroTema}`}>
-                {tema === "escuro" ? <Sun size={17} aria-hidden="true" /> : <Moon size={17} aria-hidden="true" />}
-              </button>
-              <Link href="/login" className="lp-entrar">
-                Entrar
-              </Link>
-              <a href="#teste" className="lp-botao lp-botaoCheio lp-botaoPequeno">
-                Pedir teste <ArrowRight size={14} aria-hidden="true" />
-              </a>
-            </div>
-          </div>
+        <Link href="/" className="lp-logoCanto" aria-label="FoxLicita Pro, início">
+          <Raposa tamanho={26} />
+        </Link>
+        <button
+          type="button"
+          className="lp-logoCanto lp-logoMenu"
+          aria-label={menu ? "Fechar o menu" : "Abrir o menu"}
+          aria-expanded={menu}
+          aria-controls="lp-menu"
+          onClick={() => setMenu((v) => !v)}
+        >
+          <Raposa tamanho={26} />
+        </button>
+
+        <header className={`lp-pilula ${rolou ? "lp-pilulaAberta" : ""}`} inert={!rolou}>
+          <nav aria-label="Seções" className="lp-navLinks">
+            <a href="#recursos">Recursos</a>
+            <a href="#planos">Planos</a>
+            <a href="#parceiro">Parceiros</a>
+            <a href="#perguntas">Perguntas</a>
+          </nav>
+          <button type="button" className="lp-tema" onClick={trocarTema} aria-label={`Mudar para o tema ${outroTema}`} title={`Tema ${outroTema}`}>
+            {tema === "escuro" ? <Sun size={17} aria-hidden="true" /> : <Moon size={17} aria-hidden="true" />}
+          </button>
+          <Link href="/login" className="lp-entrar">
+            Entrar
+          </Link>
+          <a href="#teste" className="lp-botao lp-botaoPequeno">
+            <span>Pedir teste</span>
+            <Orbe />
+          </a>
         </header>
+
+        <nav id="lp-menu" aria-label="Menu" className={`lp-menu ${menu ? "lp-menuAberto" : ""}`} inert={!menu}>
+          <a href="#recursos" onClick={() => setMenu(false)}>
+            Recursos
+          </a>
+          <a href="#planos" onClick={() => setMenu(false)}>
+            Planos
+          </a>
+          <a href="#parceiro" onClick={() => setMenu(false)}>
+            Parceiros
+          </a>
+          <a href="#perguntas" onClick={() => setMenu(false)}>
+            Perguntas
+          </a>
+          <Link href="/login">Entrar</Link>
+          <div className="lp-menuRodape">
+            <button type="button" className="lp-tema" onClick={trocarTema} aria-label={`Mudar para o tema ${outroTema}`}>
+              {tema === "escuro" ? <Sun size={17} aria-hidden="true" /> : <Moon size={17} aria-hidden="true" />}
+            </button>
+            <a href="#teste" className="lp-botao" onClick={() => setMenu(false)}>
+              <span>Pedir teste grátis</span>
+              <Orbe />
+            </a>
+          </div>
+        </nav>
 
         <main>
           {/* 1. Topo e cena: a janela do sistema fica à direita e troca de tela ao rolar */}
@@ -460,8 +536,8 @@ export function Landing() {
                     </span>
                   </h1>
                   <p className="lp-cenaApoio">
-                    Todo dia às 7h o FoxLicita lê os portais, diz se cada licitação vale a pena e deixa a proposta pronta para você aprovar no
-                    WhatsApp.
+                    Todo dia às 7h o FoxLicita busca nos principais portais e no PNCP, lê o edital, aponta as pegadinhas e deixa a proposta pronta
+                    para você aprovar no WhatsApp.
                   </p>
                   <form className="lp-topoForm" onSubmit={enviarTopo}>
                     <label htmlFor="topo-zap" className="lp-somenteLeitor">
@@ -469,12 +545,9 @@ export function Landing() {
                     </label>
                     <MessageCircle size={20} aria-hidden="true" className="lp-topoFormIcone" />
                     <input id="topo-zap" name="whatsapp" type="tel" inputMode="tel" autoComplete="tel" placeholder="Seu WhatsApp com DDD" />
-                    <button type="submit" className="lp-mercurio">
+                    <button type="submit" className="lp-botao">
                       <span>Pedir teste grátis</span>
-                      <span className="lp-mercurioOrbe" aria-hidden="true">
-                        <ArrowRight size={16} />
-                        <ArrowRight size={16} />
-                      </span>
+                      <Orbe />
                     </button>
                   </form>
                   <p className="lp-topoNota">Sem cartão e sem taxa de implantação</p>
@@ -545,10 +618,11 @@ export function Landing() {
                     </ul>
                     <button
                       type="button"
-                      className={`lp-botao ${p.destaque ? "lp-botaoCheio" : "lp-botaoVazio"}`}
+                      className="lp-botao"
                       onClick={() => irParaTeste(p.perfil)}
                     >
-                      {p.acao} <ArrowRight size={16} aria-hidden="true" />
+                      <span>{p.acao}</span>
+                      <Orbe />
                     </button>
                   </article>
                 ))}
@@ -622,6 +696,14 @@ export function Landing() {
                     Preencha e a Fox cadastra a sua empresa com o ramo e os estados. A primeira lista chega no dia seguinte, e a primeira proposta
                     é feita junto com você.
                   </p>
+                  <div className="lp-previa" aria-live="polite">
+                    <p className="lp-previaTopo">Prévia da mensagem das 7h</p>
+                    <p className="lp-previaBalao">
+                      Bom dia, <b className={nomeDigitado ? undefined : "lp-previaVazio"}>{nomeDigitado || "seu nome"}</b>! Estas são as licitações do ramo da{" "}
+                      <b className={empresaDigitada ? undefined : "lp-previaVazio"}>{empresaDigitada || "sua empresa"}</b> para hoje, cada uma com a conta
+                      de lucro. Quer ver a primeira ficha?
+                    </p>
+                  </div>
                   <ul className="lp-checks">
                     <li>
                       <Check size={18} aria-hidden="true" /> Sem cartão e sem taxa de implantação
@@ -631,8 +713,8 @@ export function Landing() {
                     </li>
                   </ul>
                 </div>
-                <div className="lp-formCaixa">
-                  <FormularioTeste key={`${perfil}-${zapTopo}`} perfil={perfil} whatsappInicial={zapTopo || undefined} />
+                <div className="lp-formCaixa" onInput={aoDigitar}>
+                  <FormularioTeste key={chaveForm} perfil={perfil} whatsappInicial={zapTopo || undefined} />
                 </div>
               </div>
             </div>

@@ -1,7 +1,8 @@
 "use client";
 
 import { useActionState, useEffect, useRef } from "react";
-import { ArrowRight, CheckCircle2, MessageCircle } from "lucide-react";
+import { CheckCircle2 } from "lucide-react";
+import { Orbe } from "./mercurio";
 import { pedirTeste, type EstadoPedido } from "./actions";
 import { UFS } from "@/core/pedido-teste";
 
@@ -35,9 +36,9 @@ export function FormularioTeste({ perfil, whatsappInicial }: { perfil: "empresa"
             ? "A Fox chama você no WhatsApp para liberar o teste. Se quiser adiantar, mande a mensagem agora."
             : "Envie a mensagem pronta no WhatsApp da Fox para concluir o pedido. Os seus dados já estão nela."}
         </p>
-        <a className="lp-botao lp-botaoCheio" href={estado.whatsapp} target="_blank" rel="noopener noreferrer">
-          <MessageCircle size={18} aria-hidden="true" />
-          {enviado ? "Falar no WhatsApp" : "Enviar no WhatsApp"}
+        <a className="lp-botao" href={estado.whatsapp} target="_blank" rel="noopener noreferrer">
+          <span>{enviado ? "Falar no WhatsApp" : "Enviar no WhatsApp"}</span>
+          <Orbe />
         </a>
       </div>
     );
@@ -163,9 +164,9 @@ export function FormularioTeste({ perfil, whatsappInicial }: { perfil: "empresa"
         </p>
       ) : null}
 
-      <button type="submit" className="lp-botao lp-botaoCheio lp-enviar" disabled={enviando}>
-        {enviando ? "Enviando…" : "Pedir teste grátis"}
-        {enviando ? null : <ArrowRight size={18} aria-hidden="true" />}
+      <button type="submit" className="lp-botao lp-enviar" disabled={enviando}>
+        <span>{enviando ? "Enviando…" : "Pedir teste grátis"}</span>
+        <Orbe />
       </button>
       <p className="lp-formNota">Sem taxa de implantação. A Fox chama você no WhatsApp para liberar o acesso.</p>
     </form>

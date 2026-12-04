@@ -6,7 +6,7 @@
   --lp-raio: 24px;
   --lp-largura: 1160px;
   --lp-cena: 1320px;
-  --lp-nav: 68px;
+  --lp-nav: 12px;
   --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
   --ease-expo: cubic-bezier(0.16, 1, 0.3, 1);
 
@@ -168,25 +168,50 @@
   margin-inline: auto;
 }
 
-/* Botões */
+/* Botões: todos no padrão Mercúrio. Pílula escura com anel de metal que gira (cores da marca) e orbe prateado cuja seta troca no hover. */
+@property --lp-giro {
+  syntax: "<angle>";
+  initial-value: 0deg;
+  inherits: false;
+}
 .lp-botao {
+  --o: 42px;
+  position: relative;
+  isolation: isolate;
   display: inline-flex;
   align-items: center;
-  justify-content: center;
-  gap: 8px;
-  min-height: 52px;
-  padding: 0 26px;
+  justify-content: space-between;
+  gap: 18px;
+  height: calc(var(--o) + 10px);
+  padding: 0 5px 0 24px;
+  border: 0;
   border-radius: 999px;
+  background: #0a0806;
+  color: #fff !important;
   font: inherit;
   font-weight: 600;
   font-size: 16px;
-  border: 1px solid transparent;
-  cursor: pointer;
   white-space: nowrap;
-  transition:
-    background-color 180ms ease,
-    border-color 180ms ease,
-    transform 140ms var(--ease-out);
+  cursor: pointer;
+  transition: transform 140ms var(--ease-out);
+}
+.lp-botao::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  border-radius: inherit;
+  padding: 1.5px;
+  background: conic-gradient(from var(--lp-giro), #f57e11, #fff1d6 16%, #7a3f0e 32%, #ffb347 50%, #f57e11 64%, #fff1d6 80%, #f57e11);
+  -webkit-mask:
+    linear-gradient(#000 0 0) content-box,
+    linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor;
+  mask-composite: exclude;
+  animation: lp-giro 5s linear infinite;
+}
+.lp-botao:hover::before {
+  animation-duration: 2.2s;
 }
 .lp-botao:active {
   transform: scale(0.98);
@@ -195,64 +220,121 @@
   opacity: 0.6;
   cursor: progress;
 }
-.lp-botaoCheio {
-  background: var(--lp-laranja);
-  color: #1d0f04 !important;
-}
-.lp-botaoCheio:hover {
-  background: #ff8f2e;
-}
-.lp-botaoVazio {
-  background: transparent;
-  color: var(--lp-tinta);
-  border-color: var(--lp-borda-forte);
-}
-.lp-botaoVazio:hover {
-  background: var(--lp-degrau);
-  border-color: var(--lp-tinta2);
-}
 .lp-botaoPequeno {
-  min-height: 42px;
-  padding: 0 18px;
+  --o: 32px;
+  gap: 12px;
+  padding-left: 18px;
   font-size: 15px;
 }
+.lp-botaoOrbe {
+  position: relative;
+  display: block;
+  width: var(--o);
+  height: var(--o);
+  flex: none;
+  overflow: hidden;
+  border-radius: 50%;
+  background: radial-gradient(circle at 30% 24%, #ffffff 0, #ffe6c4 34%, #e8a255 100%);
+  color: #1d0f04;
+}
+.lp-botaoOrbe svg {
+  position: absolute;
+  left: calc((var(--o) - 16px) / 2);
+  top: calc((var(--o) - 16px) / 2);
+  transition: transform 420ms var(--ease-expo);
+}
+.lp-botaoOrbe svg:last-child {
+  transform: translateX(calc(var(--o) * -0.8));
+}
+.lp-botao:hover .lp-botaoOrbe svg:first-child,
+.lp-botao:focus-visible .lp-botaoOrbe svg:first-child {
+  transform: translateX(calc(var(--o) * 0.8));
+}
+.lp-botao:hover .lp-botaoOrbe svg:last-child,
+.lp-botao:focus-visible .lp-botaoOrbe svg:last-child {
+  transform: none;
+}
+@keyframes lp-giro {
+  to {
+    --lp-giro: 360deg;
+  }
+}
 
-/* Barra de cima: simples, fixa, no tom da página */
-.lp-nav {
-  position: sticky;
-  top: 0;
-  z-index: 60;
-  height: var(--lp-nav);
-  background: var(--lp-fundo);
-}
-.lp-navDentro {
-  width: min(100% - 40px, var(--lp-cena));
-  height: 100%;
-  margin-inline: auto;
+/* Canto de cima: só a raposa. Em tela larga leva ao início; no celular ela é o botão do menu. A barra de links vira pílula e só abre depois de rolar. */
+.lp-logoCanto {
+  all: unset;
+  box-sizing: border-box;
+  position: fixed;
+  left: 18px;
+  top: 18px;
+  z-index: 62;
   display: grid;
-  grid-template-columns: 1fr auto 1fr;
-  align-items: center;
-  gap: 16px;
+  place-items: center;
+  width: 48px;
+  height: 48px;
+  border-radius: 50%;
+  border: 1px solid var(--lp-borda-forte);
+  background: var(--lp-superficie);
+  box-shadow: 0 10px 30px -12px rgb(0 0 0 / 0.6);
+  cursor: pointer;
+  transition:
+    border-color 180ms ease,
+    transform 140ms var(--ease-out);
 }
-.lp-marcaNav {
-  display: inline-flex;
-  align-items: center;
-  gap: 10px;
-  font-weight: 600;
-  font-size: 17px;
+.lp-logoCanto:hover {
+  border-color: var(--lp-laranja);
 }
-.lp-marcaNav em,
-.lp-rodapeNome em {
-  font-style: normal;
-  color: var(--lp-laranja-texto);
+.lp-logoCanto:active {
+  transform: scale(0.96);
+}
+.lp-logoCanto:focus-visible {
+  outline: 3px solid var(--lp-laranja);
+  outline-offset: 3px;
+}
+.lp-logoCanto img {
+  display: block;
+  width: 26px;
+  height: auto;
+}
+.lp-logoMenu {
+  display: none;
+}
+.lp-pilula {
+  position: fixed;
+  top: 18px;
+  left: 50%;
+  z-index: 61;
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  padding: 6px 6px 6px 10px;
+  border-radius: 999px;
+  border: 1px solid var(--lp-borda-forte);
+  background: color-mix(in srgb, var(--lp-superficie) 96%, transparent);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  box-shadow: 0 18px 40px -16px rgb(0 0 0 / 0.7);
+  transform: translate(-50%, -140%);
+  opacity: 0;
+  visibility: hidden;
+  transition:
+    transform 520ms var(--ease-expo),
+    opacity 300ms ease,
+    visibility 0s linear 520ms;
+}
+.lp-pilulaAberta {
+  transform: translate(-50%, 0);
+  opacity: 1;
+  visibility: visible;
+  transition-delay: 0s;
 }
 .lp-navLinks {
   display: flex;
-  gap: 6px;
+  gap: 2px;
   font-size: 15px;
 }
 .lp-navLinks a {
-  padding: 8px 16px;
+  padding: 8px 14px;
   border-radius: 999px;
   color: var(--lp-tinta2);
   transition:
@@ -263,13 +345,8 @@
   color: var(--lp-tinta);
   background: var(--lp-degrau);
 }
-.lp-navAcoes {
-  display: flex;
-  align-items: center;
-  justify-content: flex-end;
-  gap: 14px;
-}
 .lp-entrar {
+  padding: 8px 12px;
   font-size: 15px;
   font-weight: 500;
   color: var(--lp-tinta2);
@@ -284,6 +361,7 @@
   place-items: center;
   width: 38px;
   height: 38px;
+  flex: none;
   border-radius: 50%;
   border: 1px solid var(--lp-borda);
   color: var(--lp-tinta2);
@@ -303,11 +381,43 @@
   outline-offset: 2px;
 }
 
+/* Menu do celular: abre pela raposa do canto */
+.lp-menu {
+  position: fixed;
+  inset: 0;
+  z-index: 59;
+  display: none;
+  align-content: center;
+  justify-items: start;
+  gap: 8px;
+  padding: 96px 28px 40px;
+  background: var(--lp-fundo);
+}
+.lp-menuAberto {
+  display: grid;
+}
+.lp-menu a:not(.lp-botao) {
+  padding: 10px 0;
+  font-size: clamp(1.8rem, 8vw, 2.4rem);
+  font-weight: 500;
+  letter-spacing: -0.03em;
+}
+.lp-menuRodape {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  margin-top: 24px;
+}
+
 /* 1. Topo e cena: o texto à esquerda, a janela do sistema à direita.
    Com JS e tela larga a cena fica fixa e a janela troca de tela ao rolar (classe lp-fixa); sem isso, as quatro telas ficam em fila. */
 .lp-cena {
   position: relative;
-  padding-inline: 12px;
+  padding: var(--lp-nav) 12px 0;
+}
+.lp-rodapeNome em {
+  font-style: normal;
+  color: var(--lp-laranja-texto);
 }
 .lp-cenaPalco {
   position: relative;
@@ -503,86 +613,6 @@
   color: #c9c3ba;
 }
 
-/* Botão Mercúrio: pílula escura com anel de metal que gira (cores da marca) e orbe prateado cuja seta troca no hover. */
-@property --lp-giro {
-  syntax: "<angle>";
-  initial-value: 0deg;
-  inherits: false;
-}
-.lp-mercurio {
-  position: relative;
-  isolation: isolate;
-  display: inline-flex;
-  align-items: center;
-  gap: 18px;
-  height: 52px;
-  padding: 0 5px 0 24px;
-  border: 0;
-  border-radius: 999px;
-  background: #0a0806;
-  color: #fff;
-  font: inherit;
-  font-weight: 600;
-  font-size: 16px;
-  white-space: nowrap;
-  cursor: pointer;
-  transition: transform 140ms var(--ease-out);
-}
-.lp-mercurio::before {
-  content: "";
-  position: absolute;
-  inset: 0;
-  z-index: -1;
-  border-radius: inherit;
-  padding: 1.5px;
-  background: conic-gradient(from var(--lp-giro), #f57e11, #fff1d6 16%, #7a3f0e 32%, #ffb347 50%, #f57e11 64%, #fff1d6 80%, #f57e11);
-  -webkit-mask:
-    linear-gradient(#000 0 0) content-box,
-    linear-gradient(#000 0 0);
-  -webkit-mask-composite: xor;
-  mask-composite: exclude;
-  animation: lp-giro 5s linear infinite;
-}
-.lp-mercurio:hover::before {
-  animation-duration: 2.2s;
-}
-.lp-mercurio:active {
-  transform: scale(0.98);
-}
-.lp-mercurioOrbe {
-  position: relative;
-  display: block;
-  width: 42px;
-  height: 42px;
-  flex: none;
-  overflow: hidden;
-  border-radius: 50%;
-  background: radial-gradient(circle at 30% 24%, #ffffff 0, #ffe6c4 34%, #e8a255 100%);
-  color: #1d0f04;
-}
-.lp-mercurioOrbe svg {
-  position: absolute;
-  left: 13px;
-  top: 13px;
-  transition: transform 420ms var(--ease-expo);
-}
-.lp-mercurioOrbe svg:last-child {
-  transform: translateX(-34px);
-}
-.lp-mercurio:hover .lp-mercurioOrbe svg:first-child,
-.lp-mercurio:focus-visible .lp-mercurioOrbe svg:first-child {
-  transform: translateX(34px);
-}
-.lp-mercurio:hover .lp-mercurioOrbe svg:last-child,
-.lp-mercurio:focus-visible .lp-mercurioOrbe svg:last-child {
-  transform: none;
-}
-@keyframes lp-giro {
-  to {
-    --lp-giro: 360deg;
-  }
-}
-
 /* Seções */
 .lp-secao {
   position: relative;
@@ -690,6 +720,37 @@
   text-underline-offset: 3px;
 }
 
+/* Prévia da mensagem das 7h: o nome e a empresa digitados no pedido aparecem aqui */
+.lp-previa {
+  display: grid;
+  gap: 8px;
+  max-width: 440px;
+  padding: 14px;
+  border-radius: 20px;
+  border: 1px solid var(--lp-borda);
+  background: var(--lp-zap-fundo);
+}
+.lp-previaTopo {
+  font-size: 13px;
+  color: var(--lp-tinta2);
+}
+.lp-previaBalao {
+  padding: 11px 14px;
+  border-radius: 16px 16px 16px 5px;
+  background: var(--lp-zap-balao);
+  color: var(--lp-tinta);
+  font-size: 15.5px;
+  line-height: 1.45;
+  overflow-wrap: anywhere;
+}
+.lp-previaBalao b {
+  font-weight: 600;
+  color: var(--lp-laranja-texto);
+}
+.lp-previaBalao .lp-previaVazio {
+  font-weight: 500;
+  color: var(--lp-tinta2);
+}
 .lp-checks {
   list-style: none;
   margin: 4px 0 8px;
@@ -941,8 +1002,8 @@
   overflow: hidden;
 }
 .lp-enviar {
+  --o: 46px;
   width: 100%;
-  min-height: 56px;
   font-size: 17px;
 }
 .lp-formNota {
@@ -1020,7 +1081,7 @@
     padding: 56px 0 8px;
   }
   .lp-passoTopo {
-    padding-top: 32px;
+    padding-top: 92px;
     text-align: center;
   }
   .lp-passoTopo .lp-cenaTexto {
@@ -1058,11 +1119,18 @@
 }
 
 @media (max-width: 900px) {
-  .lp-navDentro {
-    grid-template-columns: 1fr auto;
-  }
-  .lp-navLinks {
+  .lp-logoCanto:not(.lp-logoMenu) {
     display: none;
+  }
+  .lp-logoMenu {
+    display: grid;
+  }
+  .lp-navLinks,
+  .lp-pilula .lp-entrar {
+    display: none;
+  }
+  .lp-pilula {
+    padding-left: 6px;
   }
   .lp-secao {
     padding-top: 96px;
@@ -1093,9 +1161,6 @@
 }
 
 @media (max-width: 560px) {
-  .lp-entrar {
-    display: none;
-  }
   .lp h1 {
     font-size: clamp(1.9rem, 8.4vw, 2.4rem);
   }
@@ -1110,7 +1175,7 @@
   .lp-topoForm input {
     flex: 1 1 calc(100% - 50px);
   }
-  .lp-topoForm .lp-mercurio {
+  .lp-topoForm .lp-botao {
     width: 100%;
     justify-content: space-between;
   }
@@ -1122,8 +1187,8 @@
 /* Movimento: a primeira tela é só CSS, começa quando a tela de carregamento levanta e não depende do JS.
    O resto da página é GSAP e ScrollTrigger (landing.tsx). */
 @media (prefers-reduced-motion: no-preference) {
-  .lp-nav {
-    animation: lp-desce 700ms var(--ease-expo) 650ms both;
+  .lp-logoCanto {
+    animation: lp-logoEntra 200ms linear 1000ms both;
   }
   .lp-passoTopo .lp-linha > span {
     transform: translateY(110%);
@@ -1184,10 +1249,9 @@
     transform: none;
   }
 }
-@keyframes lp-desce {
+@keyframes lp-logoEntra {
   from {
     opacity: 0;
-    transform: translateY(-16px);
   }
 }
 @keyframes lp-surge {
@@ -1216,7 +1280,8 @@
   }
 }
 
-/* Tela de carregamento: a raposa aparece e a página sobe, no máximo 1,1 s. Só CSS: se o JS falhar, ela some igual. */
+/* Carregamento: só a raposa. Ela se enche de cor de baixo para cima, no centro, e voa até o canto, onde vira o botão do topo.
+   Dura 1,2 s, é só CSS e some igual se o JS falhar. */
 .lp-carga {
   display: none;
 }
@@ -1225,48 +1290,58 @@
     position: fixed;
     inset: 0;
     z-index: 100;
-    display: grid;
-    place-items: center;
-    background: var(--lp-fundo);
+    display: block;
     pointer-events: none;
-    animation: lp-cargaFim 1100ms cubic-bezier(0.7, 0, 0.3, 1) forwards;
+    animation: lp-cargaFim 0s linear 1200ms forwards;
   }
   .lp-carga::before {
     content: "";
     position: absolute;
-    width: 150px;
-    height: 150px;
-    border-radius: 50%;
-    background: var(--lp-pessego);
-    transform: scale(0);
-    animation: lp-cargaDisco 700ms var(--ease-expo) 80ms forwards;
+    inset: 0;
+    background: var(--lp-fundo);
+    animation: lp-cargaFundo 400ms ease 650ms forwards;
   }
-  .lp-cargaRaposa {
-    position: relative;
-    opacity: 0;
-    transform: scale(0.7);
-    animation: lp-cargaRaposa 600ms var(--ease-expo) 200ms forwards;
+  .lp-cargaFox {
+    position: absolute;
+    left: 29px;
+    top: 29px;
+    width: 26px;
+    aspect-ratio: 249 / 254;
+    transform: translate(calc(50vw - 42px), calc(50svh - 42px)) scale(4.4);
+    animation: lp-cargaVoo 620ms cubic-bezier(0.65, 0, 0.25, 1) 600ms forwards;
+  }
+  .lp-cargaFox img {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+  }
+  .lp-cargaBase {
+    filter: grayscale(1) brightness(0.7);
+    opacity: 0.3;
+  }
+  .lp-cargaCheia {
+    clip-path: inset(100% 0 0 0);
+    animation: lp-cargaEnche 560ms cubic-bezier(0.5, 0, 0.2, 1) 60ms forwards;
   }
 }
-@keyframes lp-cargaDisco {
+@keyframes lp-cargaEnche {
   to {
-    transform: scale(1);
+    clip-path: inset(0);
   }
 }
-@keyframes lp-cargaRaposa {
+@keyframes lp-cargaVoo {
   to {
-    opacity: 1;
     transform: none;
   }
 }
-@keyframes lp-cargaFim {
-  0%,
-  62% {
-    clip-path: inset(0);
-    visibility: visible;
+@keyframes lp-cargaFundo {
+  to {
+    opacity: 0;
   }
-  100% {
-    clip-path: inset(0 0 100% 0);
+}
+@keyframes lp-cargaFim {
+  to {
     visibility: hidden;
   }
 }

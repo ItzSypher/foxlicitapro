@@ -134,8 +134,8 @@
       },
       {
         "name": "carregamento",
-        "value": "disco pêssego + raposa, folha creme sobe em 1,1 s, só CSS",
-        "purpose": "Abertura."
+        "value": "só a raposa: enche de cor de baixo para cima (clip-path no mesmo SVG) e voa até o canto superior esquerdo em 1,2 s, só CSS",
+        "purpose": "Abertura. No celular o logo do canto é o botão do menu."
       },
       {
         "name": "titulo-mascara",
@@ -160,7 +160,7 @@
       {
         "name": "bento em laço",
         "value": "GSAP timelines repeat -1, pausadas fora da tela (ScrollTrigger onToggle); parado, cada bloco já mostra um estado completo",
-        "purpose": "Pipeline, avisos, acervo e várias empresas fazendo a tarefa."
+        "purpose": "Pegadinhas do edital, fornecedores, CNPJ, portais e PNCP, bot de WhatsApp e pipeline fazendo a tarefa."
       },
       {
         "name": "shader nas bordas",
@@ -170,7 +170,7 @@
       {
         "name": "botão Mercúrio",
         "value": "anel cônico girando (5 s, 2,2 s no hover) e orbe com seta que troca no hover",
-        "purpose": "Ação principal do topo."
+        "purpose": "Todos os botões da página."
       }
     ],
     "breakpoints": [

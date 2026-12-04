@@ -21,15 +21,9 @@
 .lp-bnCurto {
   grid-column: span 5;
 }
-.lp-bnTile:nth-child(3) {
-  grid-column: span 5;
-}
-.lp-bnTile:nth-child(4) {
-  grid-column: span 7;
-}
 .lp-bnCena {
   position: relative;
-  height: 250px;
+  height: 262px;
   border-radius: 18px;
   background: var(--lp-degrau-claro);
   overflow: hidden;
@@ -50,6 +44,9 @@
 .lp-bnTexto p {
   color: var(--lp-tinta2);
   max-width: 40ch;
+}
+.lp-bnCena p {
+  margin: 0;
 }
 .lp-bnCena small {
   display: block;
@@ -97,6 +94,7 @@
 }
 .lp-bnMove {
   z-index: 2;
+  padding-right: 32px;
   background: var(--lp-pessego);
   box-shadow: 0 0 0 1.5px var(--lp-laranja);
 }
@@ -114,55 +112,64 @@
   opacity: 0;
 }
 
-/* Avisos */
-.lp-bnAvisos {
+/* Cenas em lista: título pequeno e linhas de uma só linha de texto, cada uma com o seu brilho de destaque */
+.lp-bnLista {
   display: grid;
-  align-content: center;
-  gap: 10px;
-}
-.lp-bnAviso {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  padding: 12px 14px;
-  border-radius: 14px;
-  background: var(--lp-superficie);
-  border: 1px solid var(--lp-borda);
-}
-.lp-bnAviso svg {
-  flex: none;
-  color: var(--lp-laranja-texto);
-}
-.lp-bnAviso b {
-  margin-right: 6px;
-  color: var(--lp-tinta2);
-  font-weight: 500;
-}
-
-/* Acervo */
-.lp-bnAcervo {
-  display: grid;
-  align-content: center;
+  align-content: start;
   gap: 8px;
 }
-.lp-bnDoc {
+.lp-bnCabeca {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 12px;
-  padding: 14px 16px;
-  border-radius: 14px;
-  background: var(--lp-superficie);
+  gap: 10px;
+  min-height: 28px;
+  margin-bottom: 4px !important;
+  color: var(--lp-tinta2);
+  font-size: 12.5px;
   font-weight: 500;
 }
-.lp-bnChips {
-  display: grid;
-  justify-items: end;
+.lp-bnLinha {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  height: 48px;
+  padding: 0 14px;
+  border-radius: 14px;
+  background: var(--lp-superficie);
+  overflow: hidden;
+  font-weight: 500;
 }
-.lp-bnChips > * {
-  grid-area: 1 / 1;
+.lp-bnLinha > svg {
+  flex: none;
+  color: var(--lp-laranja-texto);
+}
+.lp-bnLinha > b {
+  flex: none;
+  font-variant-numeric: tabular-nums;
+}
+.lp-bnTxt {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.lp-bnBrilho {
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background: rgb(245 126 17 / 0.16);
+  box-shadow: inset 0 0 0 1.5px var(--lp-laranja);
+  opacity: 0;
+  pointer-events: none;
+}
+.lp-bnMelhor .lp-bnBrilho {
+  opacity: 0.7;
 }
 .lp-bnChip {
+  flex: none;
   font-style: normal;
   font-size: 12.5px;
   font-weight: 600;
@@ -178,61 +185,73 @@
   background: var(--lp-pessego);
   color: var(--lp-quente-texto);
 }
+.lp-bnChipNeutro {
+  background: var(--lp-chip);
+  color: var(--lp-tinta2);
+}
 .lp-bnChipNovo {
   opacity: 0;
 }
-
-/* Várias empresas */
-.lp-bnEmpresas {
+.lp-bnChips {
   display: grid;
-  align-content: center;
+  justify-items: end;
+  flex: none;
+}
+.lp-bnChips > * {
+  grid-area: 1 / 1;
+}
+
+/* Conversa do bot de WhatsApp */
+.lp-bnChat {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
   gap: 8px;
-  padding: 16px;
+  background: var(--lp-zap-fundo);
 }
-.lp-bnSelecao {
-  position: absolute;
-  z-index: 0;
-  left: 16px;
-  right: 16px;
-  top: 16px;
-  height: 52px;
-  border-radius: 14px;
-  background: var(--lp-pessego);
-  box-shadow: 0 0 0 1.5px var(--lp-laranja);
-}
-.lp-bnEmpresa {
-  position: relative;
-  z-index: 1;
+.lp-bnBalao {
   display: flex;
   align-items: center;
-  gap: 12px;
-  height: 52px;
-  padding: 0 14px;
+  gap: 6px;
+  max-width: 78%;
+  padding: 9px 13px;
+  border-radius: 16px;
+  font-size: 14px;
+  line-height: 1.3;
 }
-.lp-bnInicial {
-  display: grid;
-  place-items: center;
-  width: 32px;
-  height: 32px;
+.lp-bnBalao svg {
   flex: none;
-  border-radius: 10px;
-  background: var(--lp-chip);
-  font-weight: 700;
+  color: var(--lp-ok);
+}
+.lp-bnEu {
+  align-self: flex-end;
+  border-bottom-right-radius: 5px;
+  background: var(--lp-vale-fundo);
+  color: var(--lp-vale-texto);
+}
+.lp-bnBot {
+  align-self: flex-start;
+  border-bottom-left-radius: 5px;
+  background: var(--lp-zap-balao);
 }
 
 @media (max-width: 1000px) {
   .lp-bnTile,
   .lp-bnLargo,
-  .lp-bnCurto,
-  .lp-bnTile:nth-child(3),
-  .lp-bnTile:nth-child(4) {
+  .lp-bnCurto {
     grid-column: 1 / -1;
   }
 }
 @media (max-width: 560px) {
   .lp-bnCena {
-    height: 230px;
     padding: 14px;
+  }
+  .lp-bnLinha {
+    padding: 0 12px;
+  }
+  .lp-bnBalao {
+    max-width: 86%;
+    font-size: 13.5px;
   }
   .lp-bnPipe {
     gap: 8px;

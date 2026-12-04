@@ -2,25 +2,23 @@
 
 import { useEffect, useRef, useState, type CSSProperties, type FormEvent } from "react";
 import { gsap } from "gsap";
-import { ArrowUpRight, MessageCircle } from "lucide-react";
+import { Orbe } from "./mercurio";
 import "./parceiro.css";
 import { linkWhatsappParceiro, WHATSAPP_PARCEIRO_FORMATADO } from "./contato";
-import { COMISSAO, EMPRESAS_INICIAL, EMPRESAS_MAX, EMPRESAS_MIN, ganhoRecorrente, MOSTRAR_VALORES } from "./parceiro-config";
+import { EMPRESAS_INICIAL, EMPRESAS_MAX, EMPRESAS_MIN, ganhoRecorrente, MOSTRAR_VALORES } from "./parceiro-config";
 
 const QUEM = ["Contador", "Consultor de licitação", "Assessoria", "Outro"] as const;
 const CARTEIRA = ["Até 10 empresas", "De 11 a 30", "Mais de 30"] as const;
 const INDICA = ["Minha carteira de clientes", "Empresas que vendem ao governo", "Contatos do meu ramo", "Outro"] as const;
 
 const REAL = new Intl.NumberFormat("pt-BR", { style: "currency", currency: "BRL", maximumFractionDigits: 0 });
-const UMA_CASA = new Intl.NumberFormat("pt-BR", { minimumFractionDigits: 1, maximumFractionDigits: 1 });
-const PORCENTO = Math.round(COMISSAO * 100);
 
 function formatar(valor: number) {
-  return MOSTRAR_VALORES ? REAL.format(valor) : UMA_CASA.format(valor);
+  return MOSTRAR_VALORES ? REAL.format(valor) : String(Math.round(valor));
 }
 function alvoDoGanho(empresas: number) {
-  const g = ganhoRecorrente(empresas);
-  return MOSTRAR_VALORES ? g.reais : g.mensalidades;
+  // Sem valores, o número é só quantas mensalidades caem por mês (uma por empresa): a parte do parceiro não aparece na página.
+  return MOSTRAR_VALORES ? ganhoRecorrente(empresas).reais : empresas;
 }
 
 /** Seção "Seja parceiro": calculadora de ganho recorrente e um pedido curto que abre o WhatsApp com a mensagem pronta. */
@@ -70,8 +68,11 @@ export function Parceiro() {
     window.open(linkWhatsappParceiro(linhas.join("\n")), "_blank", "noopener,noreferrer");
   }
 
-  const ganho = ganhoRecorrente(empresas);
-  const unidade = MOSTRAR_VALORES ? "por mês, enquanto os clientes ficarem" : ganho.mensalidades === 1 ? "mensalidade inteira por mês" : "mensalidades inteiras por mês";
+  const unidade = MOSTRAR_VALORES
+    ? "por mês, enquanto os clientes ficarem"
+    : empresas === 1
+      ? "mensalidade por mês, com a sua parte nela"
+      : "mensalidades por mês, com a sua parte em cada uma";
 
   return (
     <div className="lp-parceiro" data-entra>
@@ -104,7 +105,7 @@ export function Parceiro() {
           <span style={{ transform: `scaleX(${empresas / EMPRESAS_MAX})` }} />
         </div>
         <p className="lp-pcRegra">
-          {PORCENTO}% de cada mensalidade, todo mês, enquanto o cliente ficar. A Fox cobra o cliente, faz a implantação e o suporte.
+          Uma parte de cada mensalidade, todo mês, enquanto o cliente ficar. A Fox cobra o cliente, faz a implantação e o suporte.
         </p>
       </div>
 
@@ -149,8 +150,9 @@ export function Parceiro() {
             {erro}
           </p>
         )}
-        <button type="submit" className="lp-botao lp-botaoCheio lp-enviar">
-          <MessageCircle size={18} aria-hidden="true" /> Falar no WhatsApp <ArrowUpRight size={16} aria-hidden="true" />
+        <button type="submit" className="lp-botao lp-enviar">
+          <span>Falar no WhatsApp</span>
+          <Orbe />
         </button>
         <p className="lp-formNota">Abre o WhatsApp <span className="lp-semQuebra">{WHATSAPP_PARCEIRO_FORMATADO}</span> com a mensagem pronta.</p>
       </form>

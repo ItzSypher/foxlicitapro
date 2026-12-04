@@ -34,7 +34,7 @@ uniform vec3 u_coral;
 uniform vec3 u_gelo;
 out vec4 o;
 
-const float THICK = 0.3;   // até onde a luz avança no trecho mais forte, em frações do lado menor
+const float THICK = 0.15;  // até onde a luz avança no trecho mais forte, em frações do lado menor
 const float BAND = 0.4;    // largura da rampa: luz rasa fica na cor de fora, funda chega à mais clara
 const float SOFT = 0.5;    // transição entre as cores (0 = degrau, 1 = gradiente)
 const float GRAIN = 0.32;  // quanto o grão espalha os pixels entre as faixas
@@ -84,7 +84,7 @@ void main() {
 
   // ponteiro perto da borda: a luz estica até ele
   vec2 md = p - u_mouse * size;
-  thick += 0.3 * u_hover * exp(-dot(md, md) * 6.0);
+  thick += 0.14 * u_hover * exp(-dot(md, md) * 6.0);
 
   float shape0 = clamp((thick - edge) / BAND, 0.0, 1.0);
   float shape = shape0 + GRAIN * (grain(gl_FragCoord.xy) - 0.5);
