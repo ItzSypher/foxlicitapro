@@ -35,6 +35,7 @@ const EdicaoSchema = z.object({
     ),
   radarTudoDoRamo: z.boolean(),
   foco: z.array(z.string().trim().min(1).max(LIMITE_FOCO_CARACTERES)).max(LIMITE_FOCO_TERMOS),
+  focoEvitar: z.array(z.string().trim().min(1).max(LIMITE_FOCO_CARACTERES)).max(LIMITE_FOCO_TERMOS),
 });
 
 /** Só o dono edita, e sempre a empresa da própria sessão. */
@@ -56,6 +57,7 @@ export async function salvarEmpresaAction(entrada: unknown): Promise<ResultadoEm
       areas,
       radarTudoDoRamo: lido.data.radarTudoDoRamo,
       foco: normalizarFoco(lido.data.foco),
+      focoEvitar: normalizarFoco(lido.data.focoEvitar),
     });
     if (!gravou) return { ok: false, erro: "Empresa não encontrada." };
   } catch (e) {
@@ -90,6 +92,7 @@ export async function adicionarUfAoRadarAction(uf: unknown): Promise<ResultadoEm
         areas,
         radarTudoDoRamo: empresa.radarTudoDoRamo,
         foco: empresa.foco,
+        focoEvitar: empresa.focoEvitar,
       });
       if (!gravou) return { ok: false, erro: "Empresa não encontrada." };
     }

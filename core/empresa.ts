@@ -84,6 +84,7 @@ export const PERFIL_ORIGEM: PerfilEmpresa = {
   areas: { ufs: ["RJ"], municipiosIbge: [], base: { uf: "RJ", municipioIbge: "3303500" } },
   radarTudoDoRamo: false,
   foco: [],
+  focoEvitar: [],
   endereco: "Rua João Batista Rodrigues, 70, Casa, Da Luz",
   cep: "26260-340",
   telefone: "(21) 9942-9781",

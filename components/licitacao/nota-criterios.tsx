@@ -29,7 +29,7 @@ export function NotaCriterios({ score }: { score: Score | null }) {
         <div className="flex flex-col gap-3">
           {score.foco !== undefined || motivoPrincipal(score) !== null ? (
             <div className="flex flex-col items-start gap-1.5">
-              {score.foco !== undefined ? <Pilula tom="positivo">Seu foco</Pilula> : null}
+              {score.foco !== undefined ? <Pilula tom="positivo">Bateu: {score.foco}</Pilula> : null}
               {motivoPrincipal(score) !== null ? <p className="text-sm text-ink">{motivoPrincipal(score)}</p> : null}
             </div>
           ) : null}

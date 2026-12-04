@@ -14,6 +14,7 @@ interface Props {
   areas: Areas;
   radarTudoDoRamo: boolean;
   foco: string[];
+  focoEvitar: string[];
 }
 
 export function FormularioEmpresa(inicial: Props) {
@@ -22,13 +23,14 @@ export function FormularioEmpresa(inicial: Props) {
   const [areas, setAreas] = useState(inicial.areas);
   const [tudoDoRamo, setTudoDoRamo] = useState(inicial.radarTudoDoRamo);
   const [foco, setFoco] = useState(inicial.foco);
+  const [focoEvitar, setFocoEvitar] = useState(inicial.focoEvitar);
   const [aviso, setAviso] = useState<{ ok: boolean; texto: string } | null>(null);
   const [salvando, iniciar] = useTransition();
 
   function salvar() {
     setAviso(null);
     iniciar(async () => {
-      const r = await salvarEmpresaAction({ nomeFantasia: nome.trim() || null, cnaes, areas, radarTudoDoRamo: tudoDoRamo, foco });
+      const r = await salvarEmpresaAction({ nomeFantasia: nome.trim() || null, cnaes, areas, radarTudoDoRamo: tudoDoRamo, foco, focoEvitar });
       setAviso(r.ok ? { ok: true, texto: "Dados da empresa salvos." } : { ok: false, texto: r.erro });
     });
   }
@@ -49,6 +51,7 @@ export function FormularioEmpresa(inicial: Props) {
       </section>
 
       <EditorFoco foco={foco} onChange={setFoco} />
+      <EditorFoco tipo="evitar" foco={focoEvitar} onChange={setFocoEvitar} />
 
       <OndeAtender areas={areas} onAreas={setAreas} tudoDoRamo={tudoDoRamo} onTudoDoRamo={setTudoDoRamo} />
 

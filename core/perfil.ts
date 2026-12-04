@@ -51,6 +51,8 @@ export interface PerfilEmpresa {
   radarTudoDoRamo: boolean;
   /** Termos que o dono mais quer vender: objeto com um deles vale a nota máxima de ramo. Até 20 termos de 60 caracteres */
   foco: string[];
+  /** Termos que o dono NÃO quer ver: objeto com um deles sai do Radar (nota zero). Mesmos limites do foco */
+  focoEvitar: string[];
   endereco: string | null;
   cep: string | null;
   telefone: string | null;

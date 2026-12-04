@@ -30,7 +30,7 @@ export default async function EmpresaPage() {
           {perfil.razaoSocial} · CNPJ {perfil.cnpj} · {ROTULO_PORTE[perfil.porte]} · {perfil.municipio}/{perfil.uf}
         </p>
       </header>
-      <FormularioEmpresa nomeFantasia={perfil.nomeFantasia} cnaes={perfil.cnaes} areas={perfil.areas} radarTudoDoRamo={perfil.radarTudoDoRamo} foco={perfil.foco} />
+      <FormularioEmpresa nomeFantasia={perfil.nomeFantasia} cnaes={perfil.cnaes} areas={perfil.areas} radarTudoDoRamo={perfil.radarTudoDoRamo} foco={perfil.foco} focoEvitar={perfil.focoEvitar} />
       <MetaSemanal minimo={meta.minimo} ideal={meta.ideal} />
       <ComissaoPadrao percentual={comissao} />
       <DadosProposta

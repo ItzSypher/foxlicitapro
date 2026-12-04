@@ -109,8 +109,8 @@ function CardOportunidadeBase({ item, indice, agoraInicial, novasDesde, motivos,
             className="shrink-0 flex-nowrap"
           />
           {item.score.foco !== undefined ? (
-            <Pilula tom="positivo" className="h-6 shrink-0">
-              Seu foco
+            <Pilula tom="positivo" className="h-6 max-w-40 shrink-0 truncate">
+              Bateu: {item.score.foco}
             </Pilula>
           ) : null}
           <SelosCaixa oportunidade={item} compacto className="shrink-0" />
@@ -181,7 +181,7 @@ function CardOportunidadeBase({ item, indice, agoraInicial, novasDesde, motivos,
         />
 
         <span className="flex flex-wrap items-center gap-1.5">
-          {item.score.foco !== undefined ? <Pilula tom="positivo">Seu foco</Pilula> : null}
+          {item.score.foco !== undefined ? <Pilula tom="positivo">Bateu: {item.score.foco}</Pilula> : null}
           <SelosCaixa oportunidade={item} />
         </span>
 

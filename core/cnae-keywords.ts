@@ -112,6 +112,8 @@ export const PALAVRAS_CHAVE: Readonly<Record<CodigoCnae, readonly string[]>> = {
     "microsoft 365",
     "office 365",
     "antivirus",
+    "plataforma de telemedicina",
+    "prontuario eletronico",
   ],
   "85.99-6-03": [
     "treinamento em informatica",
@@ -453,6 +455,8 @@ export const TERMOS_FORTES: Readonly<Record<CodigoCnae, readonly string[]>> = {
     "microsoft 365",
     "office 365",
     "antivirus",
+    "plataforma de telemedicina",
+    "prontuario eletronico",
   ],
   "85.99-6-03": [
     "treinamento em informatica",
@@ -628,6 +632,18 @@ export const TERMOS_FORTES: Readonly<Record<CodigoCnae, readonly string[]>> = {
 type Negativo = string | readonly string[];
 
 /**
+ * Serviço de saúde presencial (cirurgia, exame, consulta, credenciamento de clínicas): nunca é o ramo de TI,
+ * nem quando o objeto cita "tecnologia" ou "sistema". Vale também para o foco do dono. "Sistema de prontuário" não entra.
+ */
+const NEGATIVOS_SAUDE_PRESENCIAL: readonly Negativo[] = [
+  "cirurgi",
+  "ultrassonograf",
+  "ambulatorial",
+  "hospitalar",
+  ...["medic", "clinic", "hospital", "saude", "exame", "laborator"].map((t): Negativo => ["credenciamento", t]),
+];
+
+/**
  * Termos que anulam o casamento de qualquer CNAE quando aparecem no objeto.
  * Casam por prefixo de palavra ("odontologic" pega odontológico e odontológica).
  */
@@ -635,7 +651,6 @@ const NEGATIVOS_GERAIS: readonly Negativo[] = [
   "media tensao",
   "alta tensao",
   "subestac",
-  "hospitalar",
   "odontologic",
   "elevador",
   "transporte escolar",
@@ -661,6 +676,7 @@ const NEGATIVOS_SISTEMA_NAO_TI: readonly Negativo[] = [
   "sanitari",
   "esgoto",
   "drenagem",
+  "residuo",
   "impermeabilizacao",
   "suspensao",
   "abnt nbr iso",
@@ -768,7 +784,7 @@ export type CasamentosPorFrente = Record<Frente, CasamentoCnae[]>;
 function casarUm(texto: string, codigo: string): CasamentoCnae | null {
   const compilados = TERMOS_POR_CNAE.get(codigo) ?? [];
   const casados = compilados.filter((t) => t.regex.test(texto));
-  if (casados.length === 0) return null;
+  if (casados.length === 0 || travaDeSaude(texto, "")) return null;
   const anulado = (NEGATIVOS_COMPILADOS.get(codigo) ?? []).some((exigidos) =>
     exigidos.every((re) => re.test(texto)),
   );
@@ -792,18 +808,61 @@ export function casarCnaesComForca(objeto: string, perfil: Pick<PerfilEmpresa, "
   return resultado;
 }
 
+/** Palavras que, sozinhas, aparecem em qualquer objeto: o termo do foco feito só delas não basta para casar. */
+const PALAVRAS_GENERICAS = [
+  "tecnologia", "inovacao", "sistema", "servico", "solucao", "plataforma", "digital", "programa", "gestao",
+  "projeto", "consultoria", "desenvolvimento", "material", "equipamento", "produto", "licenca", "aquisicao",
+  "contratacao", "credenciamento", "procedimento", "de", "da", "do", "e", "em", "para",
+].map(regexDoTermo);
+
+/** Termo genérico: todas as palavras são das genéricas ("tecnologia", "solução digital"). */
+export function ehTermoGenerico(termo: string): boolean {
+  return normalizarTexto(termo).split(" ").every((p) => PALAVRAS_GENERICAS.some((r) => r.test(p)));
+}
+
+function compilarNegativos(negativos: readonly Negativo[]): RegExp[][] {
+  return negativos.map((n) => (typeof n === "string" ? [n] : n).map(montarRegexPrefixo));
+}
+
+const TERMO_DE_SAUDE = /medic|clinic|hospital|saude|cirurgi|exame|laborator|ultrassonograf|ambulatorial/;
+const SAUDE_COMPILADOS = compilarNegativos(NEGATIVOS_SAUDE_PRESENCIAL);
+
+const TI_FORTE = /sistema de gestao|software|prontuario eletronico|licenca|plataforma|aplicativo|telemedicina|chatbot|automacao de (?:processo|atendimento)s?/;
+
+/** Serviço de saúde presencial no objeto; software para saúde (termo forte de TI) não é barrado. `termo` é o termo do foco, se houver. */
+function travaDeSaude(texto: string, termo: string): boolean {
+  if (TI_FORTE.test(texto) || TERMO_DE_SAUDE.test(termo)) return false;
+  return SAUDE_COMPILADOS.some((exigidos) => exigidos.every((re) => re.test(texto)));
+}
+
+export interface OpcoesFoco {
+  /** Há outro sinal de ramo (um CNAE casou com força): só com ele um termo genérico vale */
+  apoio?: boolean;
+}
+
 /**
  * Primeiro termo do foco da empresa que aparece no objeto, com a mesma normalização e o mesmo plural simples
- * dos termos de CNAE. Os negativos não valem aqui: o dono escolheu o termo de propósito. Null sem casamento.
+ * dos termos de CNAE. Termo genérico ("tecnologia", "sistema") só vale com `apoio`; serviço de saúde presencial
+ * (cirurgia, exame, credenciamento de clínica) não casa, a menos que o próprio termo seja dessa área. Null sem casamento.
  */
-export function casarFoco(objeto: string, foco: ReadonlyArray<string>): string | null {
+export function casarFoco(objeto: string, foco: ReadonlyArray<string>, opcoes: OpcoesFoco = {}): string | null {
   if (foco.length === 0) return null;
   const texto = removerSetorDeSistemas(normalizarTexto(objeto)).replace(PROGRAMA_QUE_NAO_E_TI, " ");
   for (const termo of foco) {
-    if (normalizarTexto(termo) === "") continue;
-    if (regexDoTermo(termo).test(texto)) return termo;
+    const normal = normalizarTexto(termo);
+    if (normal === "" || !regexDoTermo(termo).test(texto)) continue;
+    if (!opcoes.apoio && ehTermoGenerico(termo)) continue;
+    // Quem vende saúde escolheu o termo de propósito: a trava só vale para foco de outro ramo.
+    if (travaDeSaude(texto, normal)) continue;
+    return termo;
   }
   return null;
+}
+
+/** Primeiro termo que o dono pediu para evitar e que aparece no objeto. Null sem casamento. */
+export function casarEvitar(objeto: string, evitar: ReadonlyArray<string>): string | null {
+  const texto = removerSetorDeSistemas(normalizarTexto(objeto));
+  return evitar.find((t) => normalizarTexto(t) !== "" && regexDoTermo(t).test(texto)) ?? null;
 }
 
 export type CnaesCasados = Record<Frente, string[]>;

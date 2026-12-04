@@ -41,6 +41,7 @@ interface LinhaEmpresa {
   areas: unknown;
   radar_tudo_do_ramo: boolean;
   foco: string[] | null;
+  foco_evitar: string[] | null;
   ativa: boolean;
   criada_em: Date;
   data_abertura: string | null;
@@ -55,7 +56,7 @@ interface LinhaEmpresa {
   teste: boolean;
 }
 
-const colunas = () => sql`id, cnpj, razao_social, nome_fantasia, porte, uf, municipio, cnaes, regioes, areas, radar_tudo_do_ramo, foco, ativa, criada_em,
+const colunas = () => sql`id, cnpj, razao_social, nome_fantasia, porte, uf, municipio, cnaes, regioes, areas, radar_tudo_do_ramo, foco, foco_evitar, ativa, criada_em,
   to_char(data_abertura, 'YYYY-MM-DD') as data_abertura, endereco, cep, telefone, email_contato, responsavel,
   representante_cpf, representante_rg, dados_bancarios, teste`;
 
@@ -91,6 +92,7 @@ function converter(l: LinhaEmpresa): Empresa {
     areas: lerAreas(l, regioes),
     radarTudoDoRamo: l.radar_tudo_do_ramo === true,
     foco: Array.isArray(l.foco) ? normalizarFoco(l.foco.filter((t): t is string => typeof t === "string")) : [],
+    focoEvitar: Array.isArray(l.foco_evitar) ? normalizarFoco(l.foco_evitar.filter((t): t is string => typeof t === "string")) : [],
     endereco: l.endereco,
     cep: l.cep,
     telefone: l.telefone,
@@ -219,6 +221,7 @@ export interface EdicaoEmpresa {
   areas: Areas;
   radarTudoDoRamo: boolean;
   foco: string[];
+  focoEvitar: string[];
 }
 
 /** Tela "Empresa" do dono: nome fantasia, CNAEs/frentes, onde atender e foco. O id é o da sessão. */
@@ -232,11 +235,13 @@ export async function atualizarPerfilEmpresa(empresaId: string, dados: EdicaoEmp
   const regioesJson = JSON.parse(JSON.stringify(regioesDasAreas(areas))) as postgres.JSONValue;
   const fantasia = dados.nomeFantasia?.trim() ? dados.nomeFantasia.trim().slice(0, 120) : null;
   const focoJson = JSON.parse(JSON.stringify(normalizarFoco(dados.foco))) as postgres.JSONValue;
+  const evitarJson = JSON.parse(JSON.stringify(normalizarFoco(dados.focoEvitar))) as postgres.JSONValue;
   const r = await sql`
     update empresas
        set nome_fantasia = ${fantasia}, cnaes = ${sql.json(cnaesJson)}, regioes = ${sql.json(regioesJson)},
            areas = ${sql.json(areasJson)}, radar_tudo_do_ramo = ${dados.radarTudoDoRamo},
-           foco = array(select jsonb_array_elements_text(${sql.json(focoJson)}))
+           foco = array(select jsonb_array_elements_text(${sql.json(focoJson)})),
+           foco_evitar = array(select jsonb_array_elements_text(${sql.json(evitarJson)}))
      where id = ${empresaId}
   `;
   return r.count > 0;

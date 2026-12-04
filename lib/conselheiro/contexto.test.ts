@@ -44,6 +44,7 @@ const PERFIL: PerfilEmpresa = {
   areas: { ufs: [], municipiosIbge: ["3303500"], base: { uf: "RJ", municipioIbge: "3303500" } },
   radarTudoDoRamo: false,
   foco: [],
+  focoEvitar: [],
   endereco: null,
   cep: null,
   telefone: null,

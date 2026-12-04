@@ -1,5 +1,5 @@
 import { avaliarLimites, capitalNecessario, type LimitesCaixa } from "./caixa";
-import { casarCnaesComForca, casarFoco, normalizarTexto, regexDoTermo, type CasamentoCnae } from "./cnae-keywords";
+import { casarCnaesComForca, casarEvitar, casarFoco, normalizarTexto, regexDoTermo, type CasamentoCnae } from "./cnae-keywords";
 import { PERFIL_ORIGEM } from "./empresa";
 import { pontuacaoLocal, type NivelLocal } from "./areas";
 import { naturezaDoObjeto } from "./natureza";
@@ -270,14 +270,17 @@ export function calcularScore(
   caixa?: ContextoCaixa,
   perfil: PerfilEmpresa = PERFIL_ORIGEM,
 ): Score {
-  const casados = casarCnaesComForca(o.objeto, perfil);
+  // O que o dono pediu para evitar derruba o objeto, qualquer que seja o ramo que casou.
+  const evitado = casarEvitar(o.objeto, perfil.focoEvitar);
+  const casados = evitado !== null ? { servicos: [], produtos: [] } : casarCnaesComForca(o.objeto, perfil);
   const outraFrente: Frente = frente === "servicos" ? "produtos" : "servicos";
   const ativos = melhorPrimeiro(casados[frente]);
   const outros = melhorPrimeiro(casados[outraFrente]);
 
   // Compra de bem não vira serviço (e vice-versa) só porque bateu num termo do foco.
   const natureza = naturezaDoObjeto(o.objeto);
-  const focoCasado = casarFoco(o.objeto, perfil.foco);
+  const apoio = [...casados.servicos, ...casados.produtos].some((c) => c.forte || c.termos.length >= 2);
+  const focoCasado = evitado !== null ? null : casarFoco(o.objeto, perfil.foco, { apoio });
   const foco = natureza === null || natureza === frente ? focoCasado : null;
 
   const criterios: Criterio[] = [
@@ -315,6 +318,7 @@ export function calcularScore(
   const poucoTempo = restante > 0 && restante < MS_POUCO_TEMPO;
 
   const alertas: string[] = [];
+  if (evitado !== null) alertas.push(`Tem "${evitado}", que você pediu para não ver`);
   if (poucoTempo) alertas.push("Fecha em menos de 6 h: pouco tempo para montar proposta");
   if (ehMei(perfil) && o.valorEstimado !== null && o.valorEstimado > TETO_MEI_ANO_CHEIO) alertas.push("Valor acima do teto anual do MEI");
   if (cx?.alerta) alertas.push(cx.alerta);

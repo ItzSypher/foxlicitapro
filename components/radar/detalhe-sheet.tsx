@@ -135,7 +135,7 @@ export function DetalheSheet({ item, aberto, onFechar, agoraInicial, acoesExtras
                 <Termometro score={item.score} />
                 {item.score.foco !== undefined ? (
                   <Pilula tom="positivo" className="mb-2">
-                    Seu foco
+                    Bateu: {item.score.foco}
                   </Pilula>
                 ) : null}
                 {motivoPrincipal(item.score) !== null ? (

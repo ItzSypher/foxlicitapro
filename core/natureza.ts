@@ -1,9 +1,9 @@
 import { normalizarTexto } from "./cnae-keywords";
 import type { Frente } from "./types";
 
-/** Serviço dito no próprio objeto: "Prestação de serviços", "Serviço de...", "Contratação de empresa para execução/manutenção...". */
+/** Serviço dito no próprio objeto: "Prestação de serviços", "Serviço de...", "Credenciamento de...", "Contratação de empresa para execução/manutenção...". */
 const SERVICO =
-  /^(?:servicos?|prestacao de servic|contratacao de (?:empresa |pessoa juridica )?(?:especializada )?(?:para (?:a |o )?)?(?:prestacao|execucao|manutencao|realizacao|servic))|(?<![a-z0-9])prestacao de servic/;
+  /^(?:servicos?|credenciamento|prestacao de servic|contratacao de (?:empresa |pessoa juridica )?(?:especializada )?(?:para (?:a |o )?)?(?:prestacao|execucao|manutencao|realizacao|servic))|(?<![a-z0-9])prestacao de servic/;
 
 /** Compra de bem: o objeto começa por aquisição/compra/fornecimento, ou contrata empresa para fornecer. */
 const COMPRA =
