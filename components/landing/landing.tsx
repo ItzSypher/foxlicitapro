@@ -5,15 +5,15 @@ import Image from "next/image";
 import Link from "next/link";
 import { gsap } from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
-import { ArrowRight, ArrowUpRight, Check, MessageCircle, Minus, Moon, Plus, Sun } from "lucide-react";
+import { ArrowRight, Check, MessageCircle, Minus, Moon, Plus, Sun } from "lucide-react";
 import "./landing.css";
 import { ContaVale, PainelSistema, TelaFicha, TelaZap } from "./telas";
 import { Bento, ligarBento } from "./bento";
 import { EdgesStage } from "./edges-stage";
+import { Parceiro } from "./parceiro";
 import { FormularioTeste } from "./formulario-teste";
-import { linkWhatsappFox } from "./contato";
+import { linkWhatsappFox, WHATSAPP_PARCEIRO_FORMATADO } from "./contato";
 
-const ZAP_REVENDA = linkWhatsappFox("Olá! Tenho carteira de clientes e quero saber da revenda do FoxLicita Pro.");
 const ZAP_CONTATO = linkWhatsappFox("Olá! Quero saber mais sobre o FoxLicita Pro.");
 
 /** As telas da janela fixa: a primeira é o Radar, que já vem com o texto de abertura. */
@@ -426,6 +426,7 @@ export function Landing() {
             <nav aria-label="Seções" className="lp-navLinks">
               <a href="#recursos">Recursos</a>
               <a href="#planos">Planos</a>
+              <a href="#parceiro">Parceiros</a>
               <a href="#perguntas">Perguntas</a>
             </nav>
             <div className="lp-navAcoes">
@@ -553,15 +554,29 @@ export function Landing() {
                 ))}
               </div>
               <p className="lp-revenda">
-                Tem carteira de clientes, como contador ou consultor? A revenda é liberada pela Fox para parceiros indicados.{" "}
-                <a href={ZAP_REVENDA} target="_blank" rel="noopener noreferrer">
-                  Falar sobre revenda <ArrowUpRight size={14} aria-hidden="true" />
+                Tem carteira de clientes, como contador ou consultor?{" "}
+                <a href="#parceiro">
+                  Veja como ser parceiro <ArrowRight size={14} aria-hidden="true" />
                 </a>
               </p>
             </div>
           </section>
 
-          {/* 4. Perguntas */}
+          {/* 4. Seja parceiro */}
+          <section id="parceiro" className="lp-secao" aria-labelledby="lp-parceiro">
+            <div className="lp-largura">
+              <div className="lp-cabeca lp-cabecaCentro">
+                <Titulo id="lp-parceiro" linhas={["Indique a Fox", "e receba todo mês."]} />
+                <p>
+                  Para contador, consultor e assessoria com carteira de clientes. Arraste e veja como o ganho recorrente cresce, depois fale direto
+                  no WhatsApp <span className="lp-semQuebra">{WHATSAPP_PARCEIRO_FORMATADO}</span>.
+                </p>
+              </div>
+              <Parceiro />
+            </div>
+          </section>
+
+          {/* 5. Perguntas */}
           <section id="perguntas" className="lp-secao" aria-labelledby="lp-perguntas">
             <div className="lp-largura lp-perguntas">
               <div className="lp-perguntasTitulo">
@@ -596,7 +611,7 @@ export function Landing() {
             </div>
           </section>
 
-          {/* 5. Pedido de teste */}
+          {/* 6. Pedido de teste */}
           <section id="teste" className="lp-secao lp-secaoTeste" aria-labelledby="lp-teste">
             <div className="lp-largura">
               <div className="lp-chamada">
@@ -635,6 +650,7 @@ export function Landing() {
             <nav aria-label="Rodapé" className="lp-rodapeLinks">
               <a href="#recursos">Recursos</a>
               <a href="#planos">Planos</a>
+              <a href="#parceiro">Seja parceiro</a>
               <a href="#perguntas">Perguntas</a>
               <a href="#teste">Pedir teste</a>
               <Link href="/documentacao">Central de ajuda</Link>

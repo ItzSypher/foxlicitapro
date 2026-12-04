@@ -15,7 +15,7 @@ THESIS: A página é o app às 7h. Uma janela do sistema, grande, que fica no pa
 
 OWN-WORLD: dois temas com os mesmos tokens. Noite quente (#0b0907, janela #120f0b, tinta #f7ede2) ou creme (#fbf6ef, pêssego #fde4c7, tinta #2b1c12). Laranja #f57e11 nos botões e na linha quente, IBM Plex Sans 500, a raposa como único emblema. O brilho existe só no shader das bordas do palco (e no facho do tema creme); sem linhas com sombra, sem texto em gradiente.
 
-STORY (5 seções + rodapé): topo e cena fixa (título, campo de WhatsApp, janela que troca Radar, ficha, conta, WhatsApp) / Recursos (bento em laço: pipeline, avisos, acervo, várias empresas) / Planos (Teste grátis, Empresa ou MEI por usuário em destaque, Consultor; sem valor; linha da revenda) / Perguntas (cinco) / Pedido de teste (formulário, lógica intacta) / rodapé.
+STORY (6 seções + rodapé): topo e cena fixa (título, campo de WhatsApp, janela que troca Radar, ficha, conta, WhatsApp) / Recursos (bento em laço: pipeline, avisos, acervo, várias empresas) / Planos (Teste grátis, Empresa ou MEI por usuário em destaque, Consultor; sem valor) / Seja parceiro (calculadora de ganho em proporção + pedido curto que abre o WhatsApp) / Perguntas (cinco) / Pedido de teste (formulário, lógica intacta) / rodapé.
 
 SIGNATURE: o palco fixo em que a janela troca de tela com scrub; o slider de custo é a coisa viva.
 

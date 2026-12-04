@@ -1,0 +1,174 @@
+/* Seção "Seja parceiro": calculadora e pedido curto. Cores vêm dos tokens do tema (landing.css). Tudo com prefixo lp-. */
+
+.lp-parceiro {
+  display: grid;
+  grid-template-columns: minmax(0, 1.05fr) minmax(0, 0.95fr);
+  gap: 20px;
+  align-items: stretch;
+}
+.lp-pcCalc,
+.lp-pcForm {
+  padding: 32px;
+  border-radius: 28px;
+  border: 1px solid var(--lp-borda);
+  background: var(--lp-superficie);
+  min-width: 0;
+}
+.lp-pcCalc {
+  display: grid;
+  align-content: start;
+  gap: 20px;
+}
+.lp-pcTopo {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 12px;
+  color: var(--lp-tinta2);
+}
+.lp-pcTopo b {
+  color: var(--lp-tinta);
+  font-size: 2rem;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  line-height: 1;
+}
+.lp-pcCalc input[type="range"] {
+  width: 100%;
+  height: 32px;
+  accent-color: var(--lp-laranja);
+  cursor: grab;
+}
+.lp-pcPontos {
+  display: grid;
+  grid-template-columns: repeat(15, minmax(0, 1fr));
+  gap: 6px;
+}
+.lp-pcPontos i {
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: var(--lp-borda-forte);
+  transform: scale(0.7);
+  transition:
+    background-color 260ms ease,
+    transform 360ms var(--ease-expo);
+  transition-delay: calc(var(--i) * 6ms);
+}
+.lp-pcPontos i.lp-pcLigado {
+  background: var(--lp-laranja);
+  transform: scale(1);
+}
+.lp-pcResultado {
+  display: grid;
+  gap: 2px;
+}
+.lp-pcGanho {
+  font-size: clamp(3rem, 6vw, 4.5rem);
+  font-weight: 500;
+  letter-spacing: -0.04em;
+  line-height: 1;
+  color: var(--lp-laranja-texto);
+  font-variant-numeric: tabular-nums;
+}
+.lp-pcUnidade {
+  color: var(--lp-tinta);
+  font-size: 1.125rem;
+}
+.lp-pcBarra {
+  height: 10px;
+  border-radius: 999px;
+  background: var(--lp-borda-forte);
+  overflow: hidden;
+}
+.lp-pcBarra span {
+  display: block;
+  width: 100%;
+  height: 100%;
+  border-radius: 999px;
+  background: var(--lp-laranja);
+  transform-origin: 0 50%;
+  transition: transform 600ms var(--ease-expo);
+}
+.lp-pcRegra {
+  color: var(--lp-tinta2);
+  font-size: 15px;
+  max-width: 52ch;
+}
+
+.lp-pcForm {
+  display: grid;
+  align-content: start;
+  gap: 20px;
+}
+.lp-pcGrupo {
+  border: 0;
+  margin: 0;
+  padding: 0;
+  min-width: 0;
+}
+.lp-pcGrupo legend {
+  font-size: 15px;
+  font-weight: 600;
+  margin-bottom: 10px;
+  padding: 0;
+}
+.lp-pcChips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.lp-pcChips label {
+  position: relative;
+  cursor: pointer;
+}
+.lp-pcChips input {
+  position: absolute;
+  opacity: 0;
+  inset: 0;
+  margin: 0;
+  cursor: pointer;
+}
+.lp-pcChips span {
+  display: block;
+  padding: 10px 16px;
+  border: 1px solid var(--lp-borda-forte);
+  border-radius: 999px;
+  font-size: 15px;
+  font-weight: 500;
+  background: var(--lp-campo);
+  transition:
+    background-color 180ms ease,
+    border-color 180ms ease;
+}
+.lp-pcChips label:hover span {
+  border-color: var(--lp-tinta2);
+}
+.lp-pcChips input:checked + span {
+  background: var(--lp-pessego);
+  border-color: var(--lp-laranja);
+  color: var(--lp-quente-texto);
+}
+.lp-pcChips input:focus-visible + span {
+  outline: 3px solid var(--lp-laranja);
+  outline-offset: 2px;
+}
+
+@media (max-width: 1000px) {
+  .lp-parceiro {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+@media (max-width: 560px) {
+  .lp-pcCalc,
+  .lp-pcForm {
+    padding: 22px 18px;
+    border-radius: 24px;
+  }
+  .lp-pcPontos {
+    gap: 4px;
+  }
+}
+
+.lp-semQuebra {
+  white-space: nowrap;
+}
