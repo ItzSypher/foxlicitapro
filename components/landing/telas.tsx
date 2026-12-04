@@ -103,21 +103,6 @@ export function PainelSistema() {
   );
 }
 
-/** Primeiro passo: a lista que chega às 7h. */
-export function TelaRadar() {
-  return (
-    <div data-ui className="lp-janela lp-telaRadar">
-      <BarraJanela titulo="Radar de hoje" />
-      <div className="lp-janelaCorpo">
-        <p className="lp-telaResumo" data-aparece>
-          <b data-conta="42">42</b> novas do seu ramo, ordenadas pela nota de 0 a 100
-        </p>
-        <ListaRadar />
-      </div>
-    </div>
-  );
-}
-
 export const VALOR_EXEMPLO = 18400;
 export const COMISSAO_EXEMPLO = 0.1;
 export const MARGEM_MINIMA = 0.08;
@@ -130,7 +115,7 @@ export function contaDoExemplo(custo: number) {
   return { comissao, sobra, margem, minimo, vale: margem >= MARGEM_MINIMA };
 }
 
-/** Segundo passo: a conta que o sistema faz em cada licitação, com o custo na mão de quem visita. */
+/** Terceiro toque: a conta que o sistema faz em cada licitação, com o custo na mão de quem visita. */
 export function ContaVale({ custo, aoMudar }: { custo: number; aoMudar: (custo: number) => void }) {
   const c = contaDoExemplo(custo);
   const proporcao = Math.max(0, Math.min(1, c.sobra / VALOR_EXEMPLO / 0.3));
@@ -186,7 +171,7 @@ export function ContaVale({ custo, aoMudar }: { custo: number; aoMudar: (custo: 
   );
 }
 
-/** Terceiro passo: a proposta chega no WhatsApp e o dono aprova com um toque. */
+/** Quarto toque: a proposta chega no WhatsApp e o dono aprova com um toque. */
 export function TelaZap() {
   return (
     <div data-ui className="lp-janela lp-zap">
@@ -219,7 +204,7 @@ export function TelaZap() {
   );
 }
 
-/** Para a empresa: o que o edital pede, o que já tem e o que falta. */
+/** Segundo toque: o que o edital pede, o que já tem e o que falta. */
 export function TelaFicha() {
   return (
     <div data-ui className="lp-janela lp-ficha">
@@ -241,36 +226,6 @@ export function TelaFicha() {
             <TriangleAlert className="lp-atencao" size={18} aria-label="Falta" /> Atestado de fornecimento
             <small>falta anexar</small>
           </li>
-        </ul>
-      </div>
-    </div>
-  );
-}
-
-/** Para o consultor: todos os CNPJs da carteira num login. */
-export function TelaEmpresas() {
-  const empresas: { nome: string; linha: string; ativa?: boolean }[] = [
-    { nome: "Papelaria Central", linha: "2 fecham hoje · 4 em disputa", ativa: true },
-    { nome: "Rede Norte Informática", linha: "1 proposta para aprovar" },
-    { nome: "Manutenção Sul", linha: "3 novas do ramo" },
-    { nome: "Gráfica Duque", linha: "Meta da semana: 6 de 8" },
-  ];
-  return (
-    <div data-ui className="lp-janela lp-empresas">
-      <BarraJanela titulo="Minhas empresas" />
-      <div className="lp-janelaCorpo">
-        <ul>
-          {empresas.map((e) => (
-            <li key={e.nome} className={e.ativa ? "lp-empresaAtiva" : undefined} data-aparece>
-              <span className="lp-empresaInicial" aria-hidden="true">
-                {e.nome.charAt(0)}
-              </span>
-              <span>
-                <b>{e.nome}</b>
-                <small>{e.linha}</small>
-              </span>
-            </li>
-          ))}
         </ul>
       </div>
     </div>

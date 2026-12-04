@@ -1,0 +1,249 @@
+/* Bento de recursos da página pública. Cores vêm dos tokens do tema (landing.css). Tudo com prefixo lp-. */
+
+.lp-bento {
+  display: grid;
+  grid-template-columns: repeat(12, minmax(0, 1fr));
+  gap: 16px;
+}
+.lp-bnTile {
+  display: flex;
+  flex-direction: column;
+  gap: 22px;
+  padding: 18px 18px 26px;
+  border-radius: 28px;
+  border: 1px solid var(--lp-borda);
+  background: var(--lp-superficie);
+  min-width: 0;
+}
+.lp-bnLargo {
+  grid-column: span 7;
+}
+.lp-bnCurto {
+  grid-column: span 5;
+}
+.lp-bnTile:nth-child(3) {
+  grid-column: span 5;
+}
+.lp-bnTile:nth-child(4) {
+  grid-column: span 7;
+}
+.lp-bnCena {
+  position: relative;
+  height: 250px;
+  border-radius: 18px;
+  background: var(--lp-degrau-claro);
+  overflow: hidden;
+  padding: 18px;
+  font-size: 14px;
+  line-height: 1.35;
+}
+.lp-bnTexto {
+  display: grid;
+  gap: 6px;
+  padding: 0 8px;
+}
+.lp-bnTexto h3 {
+  font-size: 1.3125rem;
+  font-weight: 500;
+  letter-spacing: -0.02em;
+}
+.lp-bnTexto p {
+  color: var(--lp-tinta2);
+  max-width: 40ch;
+}
+.lp-bnCena small {
+  display: block;
+  color: var(--lp-tinta2);
+  font-size: 12.5px;
+}
+.lp-bnCena b {
+  font-weight: 600;
+}
+
+/* Pipeline */
+.lp-bnPipe {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 12px;
+}
+.lp-bnColNome {
+  display: block;
+  margin-bottom: 10px;
+  color: var(--lp-tinta2);
+  font-size: 12.5px;
+  font-weight: 500;
+}
+.lp-bnColCorpo {
+  display: grid;
+  gap: 8px;
+  align-content: start;
+  min-height: 170px;
+  padding: 8px;
+  border-radius: 14px;
+  background: var(--lp-superficie);
+}
+.lp-bnCard {
+  position: relative;
+  padding: 10px 12px;
+  border-radius: 12px;
+  background: var(--lp-chip);
+  min-width: 0;
+}
+.lp-bnCard b {
+  display: block;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.lp-bnMove {
+  z-index: 2;
+  background: var(--lp-pessego);
+  box-shadow: 0 0 0 1.5px var(--lp-laranja);
+}
+.lp-bnSelo {
+  position: absolute;
+  right: 8px;
+  top: 8px;
+  display: grid;
+  place-items: center;
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  background: var(--lp-laranja);
+  color: var(--lp-sobre-laranja);
+  opacity: 0;
+}
+
+/* Avisos */
+.lp-bnAvisos {
+  display: grid;
+  align-content: center;
+  gap: 10px;
+}
+.lp-bnAviso {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 12px 14px;
+  border-radius: 14px;
+  background: var(--lp-superficie);
+  border: 1px solid var(--lp-borda);
+}
+.lp-bnAviso svg {
+  flex: none;
+  color: var(--lp-laranja-texto);
+}
+.lp-bnAviso b {
+  margin-right: 6px;
+  color: var(--lp-tinta2);
+  font-weight: 500;
+}
+
+/* Acervo */
+.lp-bnAcervo {
+  display: grid;
+  align-content: center;
+  gap: 8px;
+}
+.lp-bnDoc {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 14px 16px;
+  border-radius: 14px;
+  background: var(--lp-superficie);
+  font-weight: 500;
+}
+.lp-bnChips {
+  display: grid;
+  justify-items: end;
+}
+.lp-bnChips > * {
+  grid-area: 1 / 1;
+}
+.lp-bnChip {
+  font-style: normal;
+  font-size: 12.5px;
+  font-weight: 600;
+  padding: 4px 10px;
+  border-radius: 999px;
+  white-space: nowrap;
+}
+.lp-bnChipOk {
+  background: var(--lp-vale-fundo);
+  color: var(--lp-vale-texto);
+}
+.lp-bnChipAtencao {
+  background: var(--lp-pessego);
+  color: var(--lp-quente-texto);
+}
+.lp-bnChipNovo {
+  opacity: 0;
+}
+
+/* Várias empresas */
+.lp-bnEmpresas {
+  display: grid;
+  align-content: center;
+  gap: 8px;
+  padding: 16px;
+}
+.lp-bnSelecao {
+  position: absolute;
+  z-index: 0;
+  left: 16px;
+  right: 16px;
+  top: 16px;
+  height: 52px;
+  border-radius: 14px;
+  background: var(--lp-pessego);
+  box-shadow: 0 0 0 1.5px var(--lp-laranja);
+}
+.lp-bnEmpresa {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  height: 52px;
+  padding: 0 14px;
+}
+.lp-bnInicial {
+  display: grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  flex: none;
+  border-radius: 10px;
+  background: var(--lp-chip);
+  font-weight: 700;
+}
+
+@media (max-width: 1000px) {
+  .lp-bnTile,
+  .lp-bnLargo,
+  .lp-bnCurto,
+  .lp-bnTile:nth-child(3),
+  .lp-bnTile:nth-child(4) {
+    grid-column: 1 / -1;
+  }
+}
+@media (max-width: 560px) {
+  .lp-bnCena {
+    height: 230px;
+    padding: 14px;
+  }
+  .lp-bnPipe {
+    gap: 8px;
+  }
+  .lp-bnColCorpo {
+    padding: 6px;
+  }
+  .lp-bnCard {
+    padding: 8px 9px;
+  }
+  .lp-bnPipe .lp-bnCard small {
+    display: none;
+  }
+}

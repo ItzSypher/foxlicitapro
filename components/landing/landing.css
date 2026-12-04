@@ -1,21 +1,49 @@
-/* Página pública. CSS global (o projeto não usa CSS Modules), por isso tudo começa com lp-. */
+/* Página pública. CSS global (o projeto não usa CSS Modules), por isso tudo começa com lp-.
+   Dois temas com os mesmos tokens: escuro (padrão) e claro (creme). O atributo data-lp-tema fica no <html>. */
 
 .lp {
   --lp-fonte: var(--font-lp), var(--font-plex-sans), system-ui, sans-serif;
-  --lp-fundo: #fbf6ef;
-  --lp-degrau: #f3e8d8;
-  --lp-degrau-claro: #f7efe3;
-  --lp-pessego: #fde4c7;
-  --lp-borda: #ecdfcc;
-  --lp-borda-forte: #dcc9ae;
-  --lp-tinta: #2b1c12;
-  --lp-tinta2: #6b5848;
-  --lp-laranja: #f57e11;
-  --lp-laranja-texto: #c85f00;
   --lp-raio: 24px;
   --lp-largura: 1160px;
+  --lp-cena: 1320px;
+  --lp-nav: 68px;
   --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
   --ease-expo: cubic-bezier(0.16, 1, 0.3, 1);
+
+  /* Escuro (padrão) */
+  color-scheme: dark;
+  --lp-fundo: #0b0907;
+  --lp-degrau: #15110d;
+  --lp-degrau-claro: #1b1610;
+  --lp-pessego: #2a190a;
+  --lp-borda: #2a221a;
+  --lp-borda-forte: #3c3127;
+  --lp-tinta: #f7ede2;
+  --lp-tinta2: #a99b8c;
+  --lp-laranja: #f57e11;
+  --lp-laranja-texto: #ff9633;
+  --lp-laranja-borda: #7a3f0e;
+  --lp-sobre-laranja: #1d0f04;
+  --lp-superficie: #120f0b;
+  --lp-chip: #261e16;
+  --lp-campo: #1a150f;
+  --lp-quente-texto: #ffab5e;
+  --lp-vale-fundo: #12341f;
+  --lp-vale-texto: #86e3a8;
+  --lp-nao-fundo: #3d1a12;
+  --lp-nao-texto: #ff9c87;
+  --lp-ok: #4fcf86;
+  --lp-atencao: #f0a53a;
+  --lp-medidor-ok: #3fae6b;
+  --lp-medidor-ruim: #e8654b;
+  --lp-zap-fundo: #17130e;
+  --lp-zap-balao: #262019;
+  --lp-erro: #ff8a73;
+  --lp-sombra: 0 50px 100px -40px rgb(0 0 0 / 0.9), 0 0 0 1px rgb(255 255 255 / 0.03);
+  --lp-facho: rgb(245 126 17 / 0.2);
+  --lp-rodape-fundo: #070605;
+  --lp-rodape-texto: #f1e6d8;
+  --lp-rodape-texto2: #a99b8c;
 
   background: var(--lp-fundo);
   color: var(--lp-tinta);
@@ -26,6 +54,39 @@
   overflow-x: clip;
   caret-color: var(--lp-laranja);
   -webkit-font-smoothing: antialiased;
+}
+
+/* Claro (creme) */
+:root[data-lp-tema="claro"] .lp {
+  color-scheme: light;
+  --lp-fundo: #fbf6ef;
+  --lp-degrau: #f3e8d8;
+  --lp-degrau-claro: #f7efe3;
+  --lp-pessego: #fde4c7;
+  --lp-borda: #ecdfcc;
+  --lp-borda-forte: #dcc9ae;
+  --lp-tinta: #2b1c12;
+  --lp-tinta2: #6b5848;
+  --lp-laranja-texto: #c85f00;
+  --lp-laranja-borda: #f4c999;
+  --lp-superficie: #fffdfa;
+  --lp-chip: #ffffff;
+  --lp-campo: #ffffff;
+  --lp-quente-texto: #a24a00;
+  --lp-vale-fundo: #d9f2e1;
+  --lp-vale-texto: #14602f;
+  --lp-nao-fundo: #fde0d9;
+  --lp-nao-texto: #9c2d17;
+  --lp-ok: #2f9a5d;
+  --lp-atencao: #c27300;
+  --lp-zap-fundo: #efe7da;
+  --lp-zap-balao: #fffdfa;
+  --lp-erro: #b3321b;
+  --lp-sombra: 0 40px 80px -40px rgb(90 50 15 / 0.45);
+  --lp-facho: rgb(245 126 17 / 0.26);
+  --lp-rodape-fundo: #2b1c12;
+  --lp-rodape-texto: #f6ebdc;
+  --lp-rodape-texto2: #cdbba5;
 }
 
 .lp ::selection {
@@ -124,6 +185,7 @@
   white-space: nowrap;
   transition:
     background-color 180ms ease,
+    border-color 180ms ease,
     transform 140ms var(--ease-out);
 }
 .lp-botao:active {
@@ -140,27 +202,37 @@
 .lp-botaoCheio:hover {
   background: #ff8f2e;
 }
+.lp-botaoVazio {
+  background: transparent;
+  color: var(--lp-tinta);
+  border-color: var(--lp-borda-forte);
+}
+.lp-botaoVazio:hover {
+  background: var(--lp-degrau);
+  border-color: var(--lp-tinta2);
+}
 .lp-botaoPequeno {
   min-height: 42px;
   padding: 0 18px;
   font-size: 15px;
 }
 
-/* Barra de cima: simples, fixa, no mesmo tom da página */
+/* Barra de cima: simples, fixa, no tom da página */
 .lp-nav {
   position: sticky;
   top: 0;
   z-index: 60;
+  height: var(--lp-nav);
   background: var(--lp-fundo);
 }
 .lp-navDentro {
-  width: min(100% - 40px, var(--lp-largura));
+  width: min(100% - 40px, var(--lp-cena));
+  height: 100%;
   margin-inline: auto;
   display: grid;
   grid-template-columns: 1fr auto 1fr;
   align-items: center;
   gap: 16px;
-  padding: 14px 0;
 }
 .lp-marcaNav {
   display: inline-flex;
@@ -195,7 +267,7 @@
   display: flex;
   align-items: center;
   justify-content: flex-end;
-  gap: 16px;
+  gap: 14px;
 }
 .lp-entrar {
   font-size: 15px;
@@ -205,40 +277,97 @@
 .lp-entrar:hover {
   color: var(--lp-tinta);
 }
+.lp-tema {
+  all: unset;
+  box-sizing: border-box;
+  display: grid;
+  place-items: center;
+  width: 38px;
+  height: 38px;
+  border-radius: 50%;
+  border: 1px solid var(--lp-borda);
+  color: var(--lp-tinta2);
+  cursor: pointer;
+  transition:
+    color 180ms ease,
+    border-color 180ms ease,
+    background-color 180ms ease;
+}
+.lp-tema:hover {
+  color: var(--lp-tinta);
+  border-color: var(--lp-borda-forte);
+  background: var(--lp-degrau);
+}
+.lp-tema:focus-visible {
+  outline: 3px solid var(--lp-laranja);
+  outline-offset: 2px;
+}
 
-/* 1. Topo */
-.lp-topo {
+/* 1. Topo e cena: o texto à esquerda, a janela do sistema à direita.
+   Com JS e tela larga a cena fica fixa e a janela troca de tela ao rolar (classe lp-fixa); sem isso, as quatro telas ficam em fila. */
+.lp-cena {
   position: relative;
-  padding-top: 40px;
+  padding-inline: 12px;
+}
+.lp-cenaPalco {
+  position: relative;
+  isolation: isolate;
   overflow: clip;
 }
-.lp-topoTexto {
-  text-align: center;
-  display: flex;
-  flex-direction: column;
+.lp-facho {
+  position: absolute;
+  z-index: -1;
+  top: 18%;
+  right: -2%;
+  width: min(46vw, 640px);
+  height: 96%;
+  border-radius: 50%;
+  background: var(--lp-facho);
+  filter: blur(110px);
+  transform: rotate(18deg);
+  pointer-events: none;
+}
+.lp-cenaPasso {
+  display: grid;
+  grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+  gap: 48px;
   align-items: center;
+  width: min(100% - 40px, var(--lp-cena));
+  margin-inline: auto;
+  padding: 72px 0;
+}
+.lp-passoTopo {
+  padding-top: 48px;
 }
 .lp h1 {
-  font-size: clamp(2.5rem, 6.4vw, 5.25rem);
-  line-height: 1.04;
+  font-size: clamp(2.1rem, 3.3vw, 3.6rem);
+  line-height: 1.06;
   letter-spacing: -0.04em;
 }
-.lp-topoApoio {
-  max-width: 54ch;
-  margin-top: 22px !important;
+.lp-cenaTexto {
+  display: grid;
+  gap: 20px;
+  justify-items: start;
+}
+.lp .lp-cenaTitulo {
+  font-size: clamp(1.9rem, 3vw, 2.9rem);
+  line-height: 1.1;
+}
+.lp-cenaApoio {
+  max-width: 44ch;
   color: var(--lp-tinta2);
-  font-size: clamp(1.0625rem, 1.5vw, 1.25rem);
+  font-size: clamp(1.0625rem, 1.4vw, 1.25rem);
 }
 .lp-topoForm {
   display: flex;
   align-items: center;
   gap: 8px;
-  width: min(100%, 560px);
-  margin-top: 28px;
+  width: min(100%, 520px);
+  margin-top: 8px;
   padding: 7px 7px 7px 20px;
   border-radius: 999px;
   border: 1px solid var(--lp-borda-forte);
-  background: #fffdfa;
+  background: var(--lp-superficie);
 }
 .lp-topoFormIcone {
   color: var(--lp-tinta2);
@@ -256,52 +385,208 @@
   height: 48px;
 }
 .lp-topoForm input::placeholder {
-  color: #8a7767;
+  color: var(--lp-tinta2);
+  opacity: 0.8;
 }
 .lp-topoForm:focus-within {
   border-color: var(--lp-laranja);
   outline: 3px solid rgb(245 126 17 / 0.28);
 }
 .lp-topoNota {
-  margin-top: 14px !important;
   font-size: 15px;
   color: var(--lp-tinta2);
 }
+.lp-cenaTela {
+  position: relative;
+  min-width: 0;
+  margin: 0;
+}
+.lp-cenaTela figcaption {
+  margin-top: 14px;
+  font-size: 14px;
+  color: var(--lp-tinta2);
+  text-align: center;
+}
 
-.lp-palco {
+.lp-progresso {
+  display: none;
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+.lp-fixa .lp-cenaPalco {
+  height: calc(100svh - var(--lp-nav));
+  min-height: 560px;
+  display: grid;
+}
+.lp-fixa .lp-cenaPasso {
+  grid-area: 1 / 1;
+  height: 100%;
+  padding: 0 0 64px;
+  align-content: center;
+}
+.lp-fixa .lp-passoTopo {
+  padding-top: 0;
+}
+.lp-fixa .lp-progresso {
+  position: absolute;
+  left: 50%;
+  bottom: 28px;
+  width: min(100% - 40px, var(--lp-cena));
+  transform: translateX(-50%);
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 14px;
+}
+.lp-progresso li {
+  display: grid;
+  gap: 8px;
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--lp-tinta2);
+}
+.lp-progBarra {
+  display: block;
+  height: 3px;
+  border-radius: 3px;
+  background: var(--lp-borda-forte);
+  overflow: hidden;
+}
+.lp-progBarra b {
+  display: block;
+  height: 100%;
+  background: var(--lp-laranja);
+  transform-origin: 0 50%;
+  transform: scaleX(0);
+}
+
+/* Palco com o fundo em shader (escuro, tela larga): a luz mora nas bordas e o meio fica preto para o texto. */
+.lp-palcoShader {
+  background: #000;
+  border-radius: 28px;
+  clip-path: inset(0 round 28px);
+}
+.lp-palcoShader .lp-facho {
+  display: none;
+}
+.lp-edgesCanvas {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+.lp-palcoShader h1 {
+  color: #fff;
+  text-shadow:
+    0 1px 2px rgb(0 0 0 / 0.35),
+    0 0 28px rgb(0 0 0 / 0.45);
+}
+.lp-palcoShader .lp-cenaTitulo {
+  text-shadow:
+    0 1px 2px rgb(0 0 0 / 0.35),
+    0 0 28px rgb(0 0 0 / 0.45);
+}
+.lp-palcoShader .lp-progresso li {
+  color: #fff;
+  font-weight: 600;
+  text-shadow:
+    0 0 5px #000,
+    0 0 14px #000;
+}
+.lp-palcoShader .lp-progBarra {
+  background: rgb(255 255 255 / 0.2);
+}
+.lp-palcoShader .lp-cenaApoio,
+.lp-palcoShader .lp-topoNota {
+  color: #c9c3ba;
+}
+
+/* Botão Mercúrio: pílula escura com anel de metal que gira (cores da marca) e orbe prateado cuja seta troca no hover. */
+@property --lp-giro {
+  syntax: "<angle>";
+  initial-value: 0deg;
+  inherits: false;
+}
+.lp-mercurio {
   position: relative;
   isolation: isolate;
-  margin-top: 40px;
-  padding: 48px 0 88px;
+  display: inline-flex;
+  align-items: center;
+  gap: 18px;
+  height: 52px;
+  padding: 0 5px 0 24px;
+  border: 0;
+  border-radius: 999px;
+  background: #0a0806;
+  color: #fff;
+  font: inherit;
+  font-weight: 600;
+  font-size: 16px;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: transform 140ms var(--ease-out);
 }
-.lp-pessegoPainel {
+.lp-mercurio::before {
+  content: "";
   position: absolute;
+  inset: 0;
   z-index: -1;
-  inset: 0 auto 0 50%;
-  width: min(100vw - 24px, 1360px);
-  transform: translateX(-50%);
-  border-radius: 48px;
-  background: var(--lp-pessego);
+  border-radius: inherit;
+  padding: 1.5px;
+  background: conic-gradient(from var(--lp-giro), #f57e11, #fff1d6 16%, #7a3f0e 32%, #ffb347 50%, #f57e11 64%, #fff1d6 80%, #f57e11);
+  -webkit-mask:
+    linear-gradient(#000 0 0) content-box,
+    linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor;
+  mask-composite: exclude;
+  animation: lp-giro 5s linear infinite;
 }
-.lp-janelaGrande {
-  width: min(100% - 40px, 1080px);
-  margin: 0 auto;
+.lp-mercurio:hover::before {
+  animation-duration: 2.2s;
+}
+.lp-mercurio:active {
+  transform: scale(0.98);
+}
+.lp-mercurioOrbe {
   position: relative;
+  display: block;
+  width: 42px;
+  height: 42px;
+  flex: none;
+  overflow: hidden;
+  border-radius: 50%;
+  background: radial-gradient(circle at 30% 24%, #ffffff 0, #ffe6c4 34%, #e8a255 100%);
+  color: #1d0f04;
 }
-.lp-janelaGrande figcaption {
+.lp-mercurioOrbe svg {
   position: absolute;
-  left: 0;
-  right: 0;
-  bottom: -52px;
-  text-align: center;
-  font-size: 14px;
-  color: #7a5a3c;
+  left: 13px;
+  top: 13px;
+  transition: transform 420ms var(--ease-expo);
+}
+.lp-mercurioOrbe svg:last-child {
+  transform: translateX(-34px);
+}
+.lp-mercurio:hover .lp-mercurioOrbe svg:first-child,
+.lp-mercurio:focus-visible .lp-mercurioOrbe svg:first-child {
+  transform: translateX(34px);
+}
+.lp-mercurio:hover .lp-mercurioOrbe svg:last-child,
+.lp-mercurio:focus-visible .lp-mercurioOrbe svg:last-child {
+  transform: none;
+}
+@keyframes lp-giro {
+  to {
+    --lp-giro: 360deg;
+  }
 }
 
 /* Seções */
 .lp-secao {
   position: relative;
-  padding: 150px 0 0;
+  padding: 140px 0 0;
 }
 .lp-cabeca {
   display: grid;
@@ -320,143 +605,91 @@
   justify-items: center;
 }
 
-/* 2. A manhã: uma janela, três telas */
-.lp-manha {
+/* 2. Planos */
+.lp-planos {
   display: grid;
-  grid-template-columns: minmax(0, 0.8fr) minmax(0, 1.2fr);
-  gap: 72px;
-  align-items: start;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 16px;
+  align-items: center;
 }
-.lp-passos {
+.lp-plano {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 32px 30px;
+  border-radius: 24px;
+  border: 1px solid var(--lp-borda);
+  background: var(--lp-superficie);
+}
+.lp-plano h3 {
+  font-size: 15px;
+  font-weight: 500;
+  color: var(--lp-tinta2);
+}
+.lp-planoValor {
+  margin-top: 6px !important;
+  font-size: clamp(1.75rem, 2.8vw, 2.25rem);
+  font-weight: 600;
+  letter-spacing: -0.025em;
+  line-height: 1.15;
+}
+.lp-planoNota {
+  font-size: 14px;
+  color: var(--lp-tinta2);
+}
+.lp-plano ul {
   list-style: none;
-  margin: 0;
+  margin: 24px 0 28px;
   padding: 0;
   display: grid;
-  gap: 40px;
-}
-.lp-passo {
-  display: grid;
   gap: 12px;
-  align-content: center;
-  padding: 8px 0;
-  transition: opacity 400ms var(--ease-out);
 }
-.lp-passo h3 {
-  font-size: clamp(1.75rem, 2.8vw, 2.25rem);
-  font-weight: 500;
-  letter-spacing: -0.025em;
+.lp-plano li {
+  display: flex;
+  gap: 10px;
+  align-items: flex-start;
+  font-size: 15px;
 }
-.lp-passo p {
-  color: var(--lp-tinta2);
-  font-size: 1.1875rem;
-  max-width: 36ch;
+.lp-plano li svg {
+  flex: none;
+  margin-top: 4px;
+  color: var(--lp-laranja-texto);
 }
-.lp-fixa {
-  position: relative;
-  isolation: isolate;
+.lp-plano .lp-botao {
+  width: 100%;
+  margin-top: auto;
 }
-.lp-fixaPeso {
-  position: absolute;
-  z-index: -1;
-  inset: -32px;
-  border-radius: 44px;
+.lp-planoDestaque {
+  padding: 48px 30px;
+  border: 1.5px solid var(--lp-laranja);
   background: var(--lp-pessego);
 }
-.lp-estados {
-  display: grid;
-  gap: 24px;
+.lp-planoDestaque h3 {
+  color: var(--lp-quente-texto);
 }
-.lp-ligado .lp-passos {
-  gap: 0;
+.lp-planoDestaque .lp-planoValor {
+  color: var(--lp-laranja-texto);
 }
-.lp-ligado .lp-passo {
-  min-height: 62vh;
-  opacity: 0.32;
+.lp-planoDestaque .lp-planoNota {
+  color: var(--lp-tinta);
+  opacity: 0.8;
 }
-.lp-ligado .lp-passo.lp-passoAtivo {
-  opacity: 1;
+.lp-revenda {
+  margin: 56px auto 0 !important;
+  text-align: center;
+  color: var(--lp-tinta2);
+  max-width: 64ch;
 }
-.lp-ligado .lp-passo:last-child {
-  min-height: 36vh;
-}
-.lp-ligado .lp-fixa {
-  position: sticky;
-  top: 18vh;
-}
-.lp-ligado .lp-estado {
-  grid-area: 1 / 1;
-  opacity: 0;
-  visibility: hidden;
-  transform: translateY(18px);
-  transition:
-    opacity 450ms var(--ease-out),
-    transform 600ms var(--ease-expo),
-    visibility 0s linear 450ms;
-}
-.lp-ligado .lp-estado.lp-estadoAtivo {
-  opacity: 1;
-  visibility: visible;
-  transform: none;
-  transition-delay: 0s;
-}
-.lp-ligado .lp-estados {
-  gap: 0;
+.lp-revenda a {
+  display: inline-flex;
   align-items: center;
+  gap: 4px;
+  color: var(--lp-laranja-texto) !important;
+  font-weight: 600;
+  text-decoration: underline !important;
+  text-underline-offset: 3px;
 }
 
-/* 3. Para quem */
-.lp-abas {
-  display: flex;
-  width: fit-content;
-  margin: 0 auto 56px;
-  padding: 5px;
-  gap: 4px;
-  border-radius: 999px;
-  background: var(--lp-degrau);
-}
-.lp-abas button {
-  all: unset;
-  box-sizing: border-box;
-  cursor: pointer;
-  padding: 11px 24px;
-  border-radius: 999px;
-  font-size: 16px;
-  font-weight: 500;
-  color: var(--lp-tinta2);
-  transition:
-    background-color 220ms ease,
-    color 220ms ease;
-}
-.lp-abas button:focus-visible {
-  outline: 3px solid var(--lp-laranja);
-  outline-offset: 2px;
-}
-.lp-abas button.lp-abaAtiva {
-  background: #fffdfa;
-  color: var(--lp-tinta);
-}
-.lp-quem {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 72px;
-  align-items: center;
-}
-.lp-quemTexto {
-  display: grid;
-  gap: 20px;
-  justify-items: start;
-}
-.lp-quemTexto h3 {
-  font-size: clamp(1.75rem, 3vw, 2.5rem);
-  font-weight: 500;
-  letter-spacing: -0.025em;
-  line-height: 1.12;
-}
-.lp-quemTexto > p {
-  color: var(--lp-tinta2);
-  font-size: 1.1875rem;
-  max-width: 48ch;
-}
 .lp-checks {
   list-style: none;
   margin: 4px 0 8px;
@@ -474,36 +707,8 @@
   margin-top: 5px;
   color: var(--lp-laranja-texto);
 }
-.lp-quemTela {
-  position: relative;
-  isolation: isolate;
-  padding: 36px;
-}
-.lp-pessegoFundo {
-  position: absolute;
-  z-index: -1;
-  inset: 0;
-  border-radius: 40px;
-  background: var(--lp-pessego);
-}
-.lp-revenda {
-  margin-top: 72px !important;
-  text-align: center;
-  color: var(--lp-tinta2);
-  max-width: 64ch;
-  margin-inline: auto;
-}
-.lp-revenda a {
-  display: inline-flex;
-  align-items: center;
-  gap: 4px;
-  color: var(--lp-laranja-texto) !important;
-  font-weight: 600;
-  text-decoration: underline !important;
-  text-underline-offset: 3px;
-}
 
-/* 4. Perguntas */
+/* 3. Perguntas */
 .lp-perguntas {
   display: grid;
   grid-template-columns: minmax(0, 0.8fr) minmax(0, 1.2fr);
@@ -520,7 +725,7 @@
 }
 .lp-faqItem {
   border-radius: 20px;
-  background: #fffdfa;
+  background: var(--lp-superficie);
   border: 1px solid var(--lp-borda);
   transition:
     background-color 240ms ease,
@@ -574,15 +779,15 @@
 }
 .lp-faqAberto {
   background: var(--lp-pessego);
-  border-color: #f4c999;
+  border-color: var(--lp-laranja-borda);
 }
 .lp-faqAberto .lp-faqResposta p {
-  color: #4d3926;
+  color: var(--lp-tinta);
 }
 
-/* 5. Pedido de teste */
+/* 4. Pedido de teste */
 .lp-secaoTeste {
-  margin-top: 150px;
+  margin-top: 140px;
   padding: 120px 0;
   background: var(--lp-degrau);
 }
@@ -603,8 +808,8 @@
   max-width: 44ch;
 }
 .lp-formCaixa {
-  background: #fffdfa;
-  border: 1px solid var(--lp-borda);
+  background: var(--lp-superficie);
+  border: 1px solid var(--lp-borda-forte);
   border-radius: 32px;
   padding: 36px;
 }
@@ -658,13 +863,13 @@
   border-radius: 14px;
   font-size: 15px;
   font-weight: 500;
-  background: #fff;
+  background: var(--lp-campo);
 }
 .lp-perfil input:checked + span,
 .lp-ufs input:checked + span {
   background: var(--lp-pessego);
   border-color: var(--lp-laranja);
-  color: #7a3800;
+  color: var(--lp-quente-texto);
 }
 .lp-perfil input:focus-visible + span,
 .lp-ufs input:focus-visible + span {
@@ -687,7 +892,7 @@
   font: inherit;
   font-size: 17px;
   color: var(--lp-tinta);
-  background: #fff;
+  background: var(--lp-campo);
   border: 1px solid var(--lp-borda-forte);
   border-radius: 14px;
   height: 52px;
@@ -695,18 +900,19 @@
   transition: border-color 180ms ease;
 }
 .lp-campo input::placeholder {
-  color: #8a7767;
+  color: var(--lp-tinta2);
+  opacity: 0.75;
 }
 .lp-campo input:focus {
   outline: 3px solid rgb(245 126 17 / 0.28);
   border-color: var(--lp-laranja);
 }
 .lp-campo input[aria-invalid="true"] {
-  border-color: #d2452c;
+  border-color: var(--lp-erro);
 }
 .lp-campoErro {
   margin-top: 6px !important;
-  color: #b3321b;
+  color: var(--lp-erro);
   font-size: 14px;
 }
 .lp-ufs > div {
@@ -721,7 +927,7 @@
   border: 1px solid var(--lp-borda);
   border-radius: 10px;
   font-size: 14px;
-  background: #fff;
+  background: var(--lp-campo);
   font-variant-numeric: tabular-nums;
 }
 .lp-ufs label:hover span {
@@ -763,8 +969,8 @@
 
 /* Rodapé */
 .lp-rodape {
-  background: var(--lp-tinta);
-  color: #f6ebdc;
+  background: var(--lp-rodape-fundo);
+  color: var(--lp-rodape-texto);
   padding: 72px 0 28px;
 }
 .lp-rodapeDentro {
@@ -789,7 +995,7 @@
 }
 .lp-rodapeMarca > p:not(.lp-rodapeNome) {
   max-width: 36ch;
-  color: #d9c8b3;
+  color: var(--lp-rodape-texto2);
 }
 .lp-rodapeLinks {
   display: grid;
@@ -803,41 +1009,48 @@
 .lp-rodapeLinha {
   margin-top: 56px !important;
   font-size: 14px;
-  color: #b9a58d;
+  color: var(--lp-rodape-texto2);
 }
 
 /* Telas menores */
 @media (max-width: 1000px) {
-  .lp-manha,
-  .lp-quem,
+  .lp-cenaPasso {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 32px;
+    padding: 56px 0 8px;
+  }
+  .lp-passoTopo {
+    padding-top: 32px;
+    text-align: center;
+  }
+  .lp-passoTopo .lp-cenaTexto {
+    justify-items: center;
+  }
+  .lp-passoTopo .lp-cenaApoio {
+    max-width: 52ch;
+  }
+  .lp-facho {
+    width: 90vw;
+    height: 70%;
+    top: 4%;
+    right: -20%;
+    filter: blur(90px);
+  }
   .lp-perguntas,
   .lp-chamada,
   .lp-rodapeDentro {
     grid-template-columns: 1fr;
   }
-  .lp-manha {
-    gap: 32px;
+  .lp-planos {
+    grid-template-columns: minmax(0, 1fr);
+    max-width: 520px;
+    margin-inline: auto;
+  }
+  .lp-planoDestaque {
+    padding: 36px 30px;
   }
   .lp-perguntasTitulo {
     position: static;
-  }
-  .lp-ligado .lp-fixa {
-    order: -1;
-    top: 64px;
-    z-index: 5;
-    padding: 12px 0 16px;
-    background: var(--lp-fundo);
-  }
-  .lp-fixaPeso {
-    display: none;
-  }
-  .lp-ligado .lp-passo {
-    min-height: 52vh;
-    align-content: start;
-    padding-top: 24px;
-  }
-  .lp-quem {
-    gap: 32px;
   }
   .lp-chamada {
     gap: 40px;
@@ -851,16 +1064,6 @@
   .lp-navLinks {
     display: none;
   }
-  .lp-topo {
-    padding-top: 40px;
-  }
-  .lp-palco {
-    margin-top: 48px;
-    padding: 36px 0 76px;
-  }
-  .lp-pessegoPainel {
-    border-radius: 32px;
-  }
   .lp-secao {
     padding-top: 96px;
   }
@@ -870,12 +1073,6 @@
   }
   .lp-cabeca {
     margin-bottom: 40px;
-  }
-  .lp-quemTela {
-    padding: 20px;
-  }
-  .lp-pessegoFundo {
-    border-radius: 28px;
   }
   .lp-formCaixa {
     padding: 22px 18px;
@@ -887,15 +1084,8 @@
   .lp-ufs > div {
     grid-template-columns: repeat(6, minmax(0, 1fr));
   }
-  .lp-abas {
-    margin-bottom: 36px;
-  }
-  .lp-abas button {
-    padding: 10px 16px;
-    font-size: 15px;
-  }
   .lp-revenda {
-    margin-top: 48px !important;
+    margin-top: 40px !important;
   }
   .lp-rodape {
     padding-top: 56px;
@@ -905,6 +1095,9 @@
 @media (max-width: 560px) {
   .lp-entrar {
     display: none;
+  }
+  .lp h1 {
+    font-size: clamp(1.9rem, 8.4vw, 2.4rem);
   }
   .lp-topoForm {
     flex-wrap: wrap;
@@ -917,118 +1110,73 @@
   .lp-topoForm input {
     flex: 1 1 calc(100% - 50px);
   }
-  .lp-topoForm .lp-botao {
+  .lp-topoForm .lp-mercurio {
     width: 100%;
-  }
-  .lp-janelaGrande figcaption {
-    bottom: -44px;
+    justify-content: space-between;
   }
   .lp-rodapeLinks {
     grid-template-columns: 1fr;
   }
 }
 
-/* Movimento: a primeira tela é só CSS, começa quando a tela de carregamento levanta e não depende do JS. */
+/* Movimento: a primeira tela é só CSS, começa quando a tela de carregamento levanta e não depende do JS.
+   O resto da página é GSAP e ScrollTrigger (landing.tsx). */
 @media (prefers-reduced-motion: no-preference) {
   .lp-nav {
-    animation: lp-desce 700ms var(--ease-expo) 700ms both;
+    animation: lp-desce 700ms var(--ease-expo) 650ms both;
   }
-  .lp-linha > span {
+  .lp-passoTopo .lp-linha > span {
     transform: translateY(110%);
-    animation: lp-sobe 1000ms var(--ease-expo) forwards;
-    animation-delay: calc(700ms + var(--i) * 120ms);
+    animation: lp-sobe 900ms var(--ease-expo) forwards;
+    animation-delay: calc(650ms + var(--i) * 110ms);
   }
-  .lp-topoApoio,
+  .lp-passoTopo .lp-cenaApoio,
   .lp-topoForm,
   .lp-topoNota {
-    animation: lp-surge 800ms var(--ease-expo) both;
+    animation: lp-surge 750ms var(--ease-expo) both;
   }
-  .lp-topoApoio {
-    animation-delay: 1000ms;
+  .lp-passoTopo .lp-cenaApoio {
+    animation-delay: 850ms;
   }
   .lp-topoForm {
-    animation-delay: 1100ms;
+    animation-delay: 950ms;
   }
   .lp-topoNota {
-    animation-delay: 1200ms;
+    animation-delay: 1050ms;
   }
-  .lp-pessegoPainel {
-    animation: lp-pessego 1200ms var(--ease-expo) 900ms both;
+  .lp-facho {
+    animation: lp-facho 1400ms ease-out 700ms both;
   }
-  .lp-palco .lp-painel {
-    animation: lp-painel 1100ms var(--ease-expo) 1100ms both;
+  .lp-passoTopo .lp-painel {
+    animation: lp-painel 1000ms var(--ease-expo) 800ms both;
   }
-  .lp-palco [data-aparece] {
-    animation: lp-surge 700ms var(--ease-expo) both;
-    animation-delay: 1700ms;
-  }
-  .lp-palco .lp-painelNumeros [data-aparece]:nth-child(2) {
-    animation-delay: 1800ms;
-  }
-  .lp-palco .lp-painelNumeros [data-aparece]:nth-child(3) {
-    animation-delay: 1900ms;
-  }
-  .lp-palco .lp-radarLista [data-aparece]:nth-child(1) {
-    animation-delay: 2000ms;
-  }
-  .lp-palco .lp-radarLista [data-aparece]:nth-child(2) {
-    animation-delay: 2150ms;
-  }
-  .lp-palco .lp-radarLista [data-aparece]:nth-child(3) {
-    animation-delay: 2300ms;
-  }
-  .lp-palco .lp-radarLista [data-aparece]:nth-child(4) {
-    animation-delay: 2450ms;
-  }
-  .lp-palco .lp-radarQuente {
-    animation-name: lp-surge, lp-selecao;
-    animation-duration: 700ms, 900ms;
-    animation-delay: 2000ms, 3000ms;
-    animation-fill-mode: both, both;
-  }
-
-  /* Cada tela da janela fixa "liga" de novo toda vez que chega. */
-  .lp-estadoAtivo [data-aparece] {
+  .lp-passoTopo [data-aparece] {
     animation: lp-surge 650ms var(--ease-expo) both;
-    animation-delay: 150ms;
+    animation-delay: 1250ms;
   }
-  .lp-estadoAtivo [data-aparece]:nth-child(2) {
-    animation-delay: 250ms;
+  .lp-passoTopo .lp-painelNumeros [data-aparece]:nth-child(2) {
+    animation-delay: 1330ms;
   }
-  .lp-estadoAtivo [data-aparece]:nth-child(3) {
-    animation-delay: 350ms;
+  .lp-passoTopo .lp-painelNumeros [data-aparece]:nth-child(3) {
+    animation-delay: 1410ms;
   }
-  .lp-estadoAtivo [data-aparece]:nth-child(4) {
-    animation-delay: 450ms;
+  .lp-passoTopo .lp-radarLista [data-aparece]:nth-child(1) {
+    animation-delay: 1250ms;
   }
-  .lp-estadoAtivo .lp-zapBotoes[data-aparece] {
-    animation-delay: 800ms;
+  .lp-passoTopo .lp-radarLista [data-aparece]:nth-child(2) {
+    animation-delay: 1370ms;
   }
-  .lp-estadoAtivo .lp-zapAprovar {
-    animation: lp-toque 500ms ease 1700ms both;
+  .lp-passoTopo .lp-radarLista [data-aparece]:nth-child(3) {
+    animation-delay: 1490ms;
   }
-  .lp-estadoAtivo .lp-zapResposta[data-aparece] {
-    animation-delay: 2000ms;
+  .lp-passoTopo .lp-radarLista [data-aparece]:nth-child(4) {
+    animation-delay: 1610ms;
   }
-  .lp-estadoAtivo .lp-contaMedidor span {
-    animation: lp-enche 1100ms var(--ease-expo) 300ms both;
-    transform-origin: 0 50%;
-  }
-  .lp-quem {
-    animation: lp-surge 600ms var(--ease-expo) both;
-  }
-  .lp-quem [data-aparece] {
-    animation: lp-surge 600ms var(--ease-expo) both;
-    animation-delay: 250ms;
-  }
-  .lp-quem [data-aparece]:nth-child(2) {
-    animation-delay: 350ms;
-  }
-  .lp-quem [data-aparece]:nth-child(3) {
-    animation-delay: 450ms;
-  }
-  .lp-quem [data-aparece]:nth-child(4) {
-    animation-delay: 550ms;
+  .lp-passoTopo .lp-radarQuente {
+    animation-name: lp-surge, lp-selecao;
+    animation-duration: 650ms, 900ms;
+    animation-delay: 1250ms, 2000ms;
+    animation-fill-mode: both, both;
   }
 }
 @keyframes lp-sobe {
@@ -1048,16 +1196,15 @@
     transform: translateY(24px);
   }
 }
-@keyframes lp-pessego {
+@keyframes lp-facho {
   from {
     opacity: 0;
-    transform: translateX(-50%) scaleY(0.82);
   }
 }
 @keyframes lp-painel {
   from {
     opacity: 0;
-    transform: translateY(80px) scale(0.97);
+    transform: translateY(70px) scale(0.97);
   }
 }
 @keyframes lp-selecao {
@@ -1066,21 +1213,6 @@
   }
   to {
     box-shadow: 0 0 0 3px rgb(245 126 17 / 0.55);
-  }
-}
-@keyframes lp-toque {
-  0%,
-  100% {
-    transform: scale(1);
-  }
-  45% {
-    transform: scale(0.93);
-    background: #b7e5c6;
-  }
-}
-@keyframes lp-enche {
-  from {
-    transform: scaleX(0);
   }
 }
 

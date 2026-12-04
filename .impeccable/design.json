@@ -1,7 +1,7 @@
 {
   "schemaVersion": 2,
   "generatedAt": "2026-12-03T23:59:00-03:00",
-  "title": "Design System: FoxLicita Pro, página pública",
+  "title": "Design System: FoxLicita Pro, página pública (escuro e creme)",
   "extensions": {
     "colorMeta": {
       "fox-orange": {
@@ -66,6 +66,17 @@
           "#fde0d9",
           "#d2452c",
           "#9c2d17"
+        ]
+      },
+      "night": {
+        "role": "neutral",
+        "displayName": "Noite quente (tema escuro, padrão)",
+        "tonalRamp": [
+          "#0b0907",
+          "#120f0b",
+          "#15110d",
+          "#1b1610",
+          "#2a190a"
         ]
       }
     },
@@ -140,6 +151,26 @@
         "name": "entrada",
         "value": "y 48 → 0, opacidade 0 → 1, escalonado 0,1 s, uma vez a 86% da tela",
         "purpose": "Grupos, perguntas, formulário."
+      },
+      {
+        "name": "cena fixa",
+        "value": "GSAP ScrollTrigger: pin + scrub 0.6, +=320% da altura; quatro telas (Radar, ficha, conta, WhatsApp) trocam por fade e deslocamento; barras de progresso e facho acompanham",
+        "purpose": "Cena do topo, só em tela larga (1001px e 600px de altura)."
+      },
+      {
+        "name": "bento em laço",
+        "value": "GSAP timelines repeat -1, pausadas fora da tela (ScrollTrigger onToggle); parado, cada bloco já mostra um estado completo",
+        "purpose": "Pipeline, avisos, acervo e várias empresas fazendo a tarefa."
+      },
+      {
+        "name": "shader nas bordas",
+        "value": "WebGL2 próprio, 30 quadros por segundo, para fora da tela, um quadro parado com reduzir movimento",
+        "purpose": "Fundo do palco do topo no tema escuro em tela larga."
+      },
+      {
+        "name": "botão Mercúrio",
+        "value": "anel cônico girando (5 s, 2,2 s no hover) e orbe com seta que troca no hover",
+        "purpose": "Ação principal do topo."
       }
     ],
     "breakpoints": [

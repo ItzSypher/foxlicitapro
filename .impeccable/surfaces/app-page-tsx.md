@@ -11,12 +11,12 @@ Mode: Persuade. Audience: small business / MEI selling to government; consultant
 
 ## Direction contract
 
-THESIS: A página é o app às 7h. Uma janela do sistema, grande, em que a lista do dia chega, a conta fecha e a proposta espera um toque. Acolhedora e firme: creme quente, pêssego atrás das telas, laranja só na ação.
+THESIS: A página é o app às 7h. Uma janela do sistema, grande, que fica no palco e troca de tela enquanto a pessoa rola: a lista do dia chega, a ficha lê o edital, a conta fecha e a proposta espera um toque. Acolhedora e firme: preto quente por padrão (creme a um toque), luz laranja só nas bordas do palco, laranja na ação.
 
-OWN-WORLD: cream ground (#fbf6ef) stepped by tone, peach (#fde4c7) panels behind each app window, ink #2b1c12, orange #f57e11 on buttons and the hot row, IBM Plex Sans 500, the fox as the only emblem. No lines-plus-shadows, no glows, no gradients.
+OWN-WORLD: dois temas com os mesmos tokens. Noite quente (#0b0907, janela #120f0b, tinta #f7ede2) ou creme (#fbf6ef, pêssego #fde4c7, tinta #2b1c12). Laranja #f57e11 nos botões e na linha quente, IBM Plex Sans 500, a raposa como único emblema. O brilho existe só no shader das bordas do palco (e no facho do tema creme); sem linhas com sombra, sem texto em gradiente.
 
-STORY (6 sections): top (headline, WhatsApp field, the Radar window) / A manhã (pinned window, three steps: Radar, cost slider, WhatsApp approval) / Para quem (tabs empresa x consultor, one screen each, reseller line) / Perguntas (five) / Pedido de teste (form, logic unchanged) / rodapé.
+STORY (5 seções + rodapé): topo e cena fixa (título, campo de WhatsApp, janela que troca Radar, ficha, conta, WhatsApp) / Recursos (bento em laço: pipeline, avisos, acervo, várias empresas) / Planos (Teste grátis, Empresa ou MEI por usuário em destaque, Consultor; sem valor; linha da revenda) / Perguntas (cinco) / Pedido de teste (formulário, lógica intacta) / rodapé.
 
-SIGNATURE: the pinned window that swaps screens as the reader moves through three steps; the cost slider is the live thing.
+SIGNATURE: o palco fixo em que a janela troca de tela com scrub; o slider de custo é a coisa viva.
 
-FINISH: DESIGN.md and design.json describe this light world; the earlier dark world is in git history.
+FINISH: DESIGN.md e design.json descrevem os dois temas. O mundo escuro antigo (rodada 1) está no git.
