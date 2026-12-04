@@ -49,6 +49,7 @@ vi.mock("@/db/whatsapp", () => ({
   marcarEnviados: m.marcarEnviados,
   registrarEnviados: m.registrarEnviados,
 }));
+vi.mock("@/db/descartes", () => ({ idsDescartados: vi.fn(async () => new Set<string>()) }));
 vi.mock("@/db/empresas", () => ({ listarIdsEmpresasAtivas: m.listarIdsEmpresasAtivas, lerEmpresa: m.lerEmpresa }));
 vi.mock("@/db/usuario-empresas", () => ({ listarIdsEmpresasExtras: m.listarIdsEmpresasExtras }));
 vi.mock("@/db/avisos",() => ({ listarPessoasDeAviso: m.listarPessoasDeAviso }));

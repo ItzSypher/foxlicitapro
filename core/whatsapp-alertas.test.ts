@@ -424,6 +424,23 @@ describe("lerComando", () => {
     expect(lerComando("resumo")).toEqual({ tipo: "ver_resumo" });
     expect(lerComando("Ver andamento")).toEqual({ tipo: "ver_andamento" });
   });
+  it("mais, ver N e proposta N das novas do ramo", () => {
+    expect(lerComando("Mais")).toEqual({ tipo: "mais" });
+    expect(lerComando("ver mais")).toEqual({ tipo: "mais" });
+    expect(lerComando("Novas!")).toEqual({ tipo: "mais" });
+    expect(lerComando("Ver 3")).toEqual({ tipo: "ver", numero: 3 });
+    expect(lerComando(" ver  nº 12 ")).toEqual({ tipo: "ver", numero: 12 });
+    expect(lerComando("ver #2")).toEqual({ tipo: "ver", numero: 2 });
+    expect(lerComando("Proposta 4")).toEqual({ tipo: "proposta_numero", numero: 4 });
+    expect(lerComando("proposta n 1")).toEqual({ tipo: "proposta_numero", numero: 1 });
+  });
+  it("ver e proposta sem número ou com texto junto seguem como antes", () => {
+    expect(lerComando("ver resumo")).toEqual({ tipo: "ver_resumo" });
+    expect(lerComando("proposta")).toEqual({ tipo: "propostas" });
+    expect(lerComando("gerar proposta 2")).toEqual({ tipo: "gerar", numero: 2 });
+    expect(lerComando("ver 3 e 4").tipo).toBe("livre");
+    expect(lerComando("proposta 123").tipo).toBe("livre");
+  });
   it("o resto é texto livre, sem mexer no original", () => {
     expect(lerComando("  Quanto custa?  ")).toEqual({ tipo: "livre", texto: "Quanto custa?" });
   });
@@ -758,6 +775,18 @@ describe("linha curta do resumo das 7h", () => {
   it("sem nada além da meta, só a meta; sem meta, sem pendências", () => {
     expect(linhaCurtaResumo(dados({ disputasNaSemana: 5 }), MANHA)).toBe("meta 5 de 10");
     expect(linhaCurtaResumo(dados({ escolhas: { ...escolhasDoPerfil("operacional"), meta: false } }), MANHA)).toBe("sem pendências hoje");
+  });
+
+  it("com novas do ramo, convida a responder mais, sem mudar o resto da linha", () => {
+    expect(linhaCurtaResumo(dados({ novas: [nova({ id: "n1" })], disputasNaSemana: 5 }), MANHA)).toBe(
+      "1 nova do ramo, meta 5 de 10. Responda *mais* para ver todas",
+    );
+  });
+
+  it("com convite ou sem, a linha nunca passa de 180 caracteres", () => {
+    const muitos = Array.from({ length: 40 }, (_, i) => item(`i${i}`, "2026-05-12T18:00:00Z"));
+    const linha = linhaCurtaResumo(dados({ itens: muitos, novas: [nova({ id: "n1" })], pendencias: Array.from({ length: 12 }, () => "x") }), MANHA);
+    expect(linha.length).toBeLessThanOrEqual(180);
   });
 
   it("nunca passa de 180 caracteres nem leva quebra de linha", () => {

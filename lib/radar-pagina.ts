@@ -1,3 +1,4 @@
+import { ehNovaDesde } from "@/core/novidade";
 import { desertasParaMostrar, type Deserta } from "@/core/desertas";
 import type { PerfilEmpresa } from "@/core/perfil";
 import { recomendar, type PreferenciasDeRecomendacao } from "@/core/recomendacao";
@@ -70,6 +71,8 @@ export interface ConsultaRadar {
   perfil?: PerfilEmpresa;
   /** Desertas e fracassadas das áreas da empresa (aba "Desertas"), da mais recente para a mais antiga */
   desertas?: ReadonlyArray<Deserta>;
+  /** Marco do "Novo" (ms): publicadas a partir dele; sem ele, as últimas 24 h */
+  novasDesde?: number;
 }
 
 /** O que o cliente recebe: só a página atual e os totais das abas e dos filtros. */
@@ -106,6 +109,10 @@ export interface PaginaRadar {
   selecionadas: string[];
   atualizadoEm: string;
   falhas: ModalidadeId[];
+  /** Marco do "Novo" (ms): a visita anterior da pessoa ou, sem registro, 24 h atrás */
+  novasDesde: number;
+  /** Quantas das abertas que passaram pelos filtros (sem "Só novas") são novas */
+  totalNovas: number;
 }
 
 /** Lista do ramo: casa com o foco da empresa, com algum CNAE dela ou com uma palavra-chave guardada; só a nota ordena. */
@@ -146,7 +153,10 @@ export function montarPaginaRadar(
   ufsPendentes: string[] = [],
 ): PaginaRadar {
   const selecionadas = consulta.palavras.filter((p) => consulta.palavrasSalvas.includes(p));
-  const porTexto = filtrarPorTexto(oportunidades, { busca: consulta.busca, palavras: selecionadas });
+  const novasDesde = consulta.novasDesde ?? agora - 24 * 3_600_000;
+  const doTexto = filtrarPorTexto(oportunidades, { busca: consulta.busca, palavras: selecionadas });
+  const novasDoTexto = doTexto.filter((o) => ehNovaDesde(o.dataPublicacao, novasDesde, agora));
+  const porTexto = consulta.filtros.soNovas ? novasDoTexto : doTexto;
   const todas = filtrarEOrdenar(porTexto, consulta.filtros);
   const base = filtrar(porTexto, consulta.filtros);
   const tudoDoRamo = consulta.filtros.tudoDoRamo ?? consulta.perfil?.radarTudoDoRamo ?? false;
@@ -194,5 +204,7 @@ export function montarPaginaRadar(
     selecionadas,
     atualizadoEm,
     falhas,
+    novasDesde,
+    totalNovas: filtrar(novasDoTexto, { ...consulta.filtros, soNovas: false }).length,
   };
 }

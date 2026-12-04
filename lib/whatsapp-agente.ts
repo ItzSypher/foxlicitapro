@@ -3,12 +3,14 @@ import { textoRestante } from "@/core/avisos";
 import { resumirObjeto } from "@/core/objeto";
 import { ehPapel, normalizarPermissoes, temPermissao, type Permissao } from "@/core/permissoes";
 import {
+  janelaAberta,
   lerComando,
   lerPayload,
   type AcaoBotao,
   type MensagemRecebida,
 } from "@/core/whatsapp-alertas";
 import { ETAPAS_ATIVAS, ROTULO_ETAPA, type ItemPipeline } from "@/components/pipeline/tipos";
+import { chaveDeNumeroControle } from "@/core/proposta";
 import { ErroRevisaoJuridica, definirResponsavel, listarPipeline, moverItem } from "@/db/pipeline";
 import {
   apagarPendencia,
@@ -21,6 +23,7 @@ import {
   registrarEntrada,
   type VinculoWa,
 } from "@/db/whatsapp";
+import { descartar } from "@/db/descartes";
 import { lerLinksPncp } from "@/core/link-pncp";
 import { adicionarChave } from "@/lib/adicionar-pelo-link";
 import { montarSistemaDoChat } from "@/lib/assistente/contexto";
@@ -31,6 +34,7 @@ import { lerFrente } from "@/lib/frente";
 import { assistenteDisponivel, gerarTexto } from "@/lib/gemini";
 import { enviarAndamentoCompleto, enviarResumoAtrasado, enviarResumoCompleto } from "@/lib/whatsapp-alertas-cron";
 import { enviarFila, enviarParaPessoa } from "@/lib/whatsapp-envio";
+import { contextoDeNovas, enviarNovasAoResponder, fichaDaNova, maisNovas, propostaDaNova } from "@/lib/whatsapp-novas";
 import {
   abrirPropostaPeloWhatsapp,
   aprovarPropostaPeloWhatsapp,
@@ -56,11 +60,12 @@ const BOTOES_CONFIRMA = [
   { titulo: "Não", payload: "nao" },
 ];
 
-const COMANDOS_LOCAIS = "Comandos: *pipeline*, *prazos*, *resumo*, *andamento*, *analisar <link>*, *gerar N*.";
+const COMANDOS_LOCAIS = "Comandos: *pipeline*, *prazos*, *resumo*, *andamento*, *mais*, *ver N*, *proposta N*, *analisar <link>*, *gerar N*.";
 const AVISO_OCUPADO = "O assistente está ocupado; tente a pergunta de novo em alguns minutos.";
 
 const INSTRUCAO_WHATSAPP =
-  "Você responde pelo WhatsApp. No máximo 4 linhas curtas, sem tabelas nem títulos. " +
+  "Você responde pelo WhatsApp. No máximo 8 linhas curtas, sem tabelas nem títulos. " +
+  "O contexto traz o Pipeline e as novas do Radar; para detalhar uma nova, a pessoa manda *ver N*, e *proposta N* monta a proposta. " +
   "Nunca diga que alterou o pipeline. Se a pessoa pedir para participar, atribuir ao responsável padrão ou descartar um item, " +
   "identifique o item pelo id do contexto e termine com uma linha exatamente `ACAO: part <id>` (ou atr/desc).";
 
@@ -131,6 +136,23 @@ async function respostaLocal(v: VinculoWa, agora: Date, assistenteOcupado: boole
   }
 }
 
+/**
+ * Participar ou descartar uma nova do Radar que ainda não está no Pipeline (botões da ficha "ver N"):
+ * participar põe no Pipeline já em Analisando; descartar é o "Não gostei" do Radar.
+ */
+async function executarAcaoDoRadar(v: VinculoWa, tipo: "participar" | "descartar", id: string): Promise<string> {
+  const chave = chaveDeNumeroControle(id);
+  if (chave === null) return "Não encontrei esse item no pipeline.";
+  if (tipo === "descartar") {
+    await descartar(v.empresaId, v.usuarioId, id, "");
+    return "✅ Feito: tirei essa licitação do seu Radar.";
+  }
+  const r = await adicionarChave(v.empresaId, v.usuarioId, chave);
+  if (!r.ok) return `⚠️ ${r.erro}`;
+  if (r.etapa === "radar") await moverItem(v.empresaId, id, "analisando", undefined, v.usuarioId);
+  return `✅ Feito: ${r.titulo} agora está em ${ROTULO_ETAPA.analisando}.`;
+}
+
 /** Executa participar, atribuir ou descartar. Devolve o texto da resposta. */
 async function executarAcao(v: VinculoWa, acao: AcaoBotao): Promise<string> {
   if (acao.tipo !== "participar" && acao.tipo !== "atribuir" && acao.tipo !== "descartar") {
@@ -139,7 +161,7 @@ async function executarAcao(v: VinculoWa, acao: AcaoBotao): Promise<string> {
   if (!permitido(v, "mover_pipeline")) return "Seu perfil não pode mexer no pipeline.";
   const itens = await listarPipeline(v.empresaId);
   const item = itens.find((i) => i.id === acao.itemId);
-  if (!item) return "Não encontrei esse item no pipeline.";
+  if (!item) return acao.tipo === "atribuir" ? "Não encontrei esse item no pipeline." : executarAcaoDoRadar(v, acao.tipo, acao.itemId);
   const objeto = objetoCurto(item);
   try {
     if (acao.tipo === "participar") {
@@ -205,8 +227,10 @@ async function responderLivre(v: VinculoWa, texto: string, agora: Date): Promise
   if (!limite.permitido) return { texto: "Você chegou ao limite de mensagens por hora. Tente de novo mais tarde." };
   try {
     await mostrarDigitando(v.conversaId ?? "");
-    const sistema = `${await montarSistemaDoChat(interpretarRota("/pipeline"), lerFrente(undefined), agora, v.empresaId)}\n\n${INSTRUCAO_WHATSAPP}`;
-    const bruta = await gerarTexto({ sistema, historico: [{ papel: "usuario", texto }], maxTokens: 512 });
+    const novas = await contextoDeNovas(v, agora);
+    const base = await montarSistemaDoChat(interpretarRota("/pipeline"), lerFrente(undefined), agora, v.empresaId);
+    const sistema = [base, novas, INSTRUCAO_WHATSAPP].filter((p) => p !== "").join("\n\n");
+    const bruta = await gerarTexto({ sistema, historico: [{ papel: "usuario", texto }], maxTokens: 700 });
     const pedida = ACAO_VALIDA.exec(bruta);
     const limpa = bruta.replace(LINHA_ACAO, "").trim();
     if (pedida?.[1] && pedida[2]) {
@@ -259,7 +283,8 @@ async function tratar(msg: MensagemRecebida, agora: Date): Promise<void> {
     return;
   }
 
-  // Quem escreve reabre a janela de 24 h.
+  // Quem escreve reabre a janela de 24 h; se ela estava fechada, é hora de contar o que há de novo.
+  const reabriu = !janelaAberta(v.ultimaEntrada, agora);
   await registrarEntrada(v.usuarioId, msg.conversationId, agora);
   let atual: VinculoWa = { ...v, conversaId: msg.conversationId, ultimaEntrada: agora };
   const responder = (texto: string, botoes?: ReadonlyArray<{ titulo: string; payload: string }>) =>
@@ -275,9 +300,12 @@ async function tratar(msg: MensagemRecebida, agora: Date): Promise<void> {
   const continuar = acao?.tipo === "continuar" || (acao === null && comando.tipo === "voltar");
 
   let resumoFeito = false;
+  /** O resumo enviado agora já traz as novas (não repete a mensagem de novas). */
+  let novasNoResumo = false;
   if (pedeResumo) {
     resumoFeito = true;
-    if (!(await enviarResumoCompleto(atual, agora))) await responder("Hoje não tenho novidades para te mostrar. Mande *prazos* ou *pipeline* para ver o que está em andamento.");
+    novasNoResumo = await enviarResumoCompleto(atual, agora);
+    if (!novasNoResumo) await responder("Hoje não tenho novidades para te mostrar. Mande *prazos* ou *pipeline* para ver o que está em andamento.");
   } else if (pedeAndamento) {
     resumoFeito = true;
     if (!(await enviarAndamentoCompleto(atual, agora))) await responder("Ainda não tenho andamento para te mostrar hoje. Mande *prazos* ou *pipeline* para ver o que está em andamento.");
@@ -296,9 +324,19 @@ async function tratar(msg: MensagemRecebida, agora: Date): Promise<void> {
   } else if (acao === null && comando.tipo === "numero") {
     const r = await abrirPropostaPeloWhatsapp(atual, comando.numero, agora);
     await responder(r?.texto ?? "Mande *propostas* para ver a lista e responda o número da que quer abrir.", r?.botoes);
+  } else if (acao === null && comando.tipo === "mais") {
+    const r = await maisNovas(atual, agora);
+    await responder(r.texto, r.botoes);
+  } else if (acao === null && comando.tipo === "ver") {
+    const r = await fichaDaNova(atual, comando.numero, agora);
+    await responder(r.texto, r.botoes);
+  } else if (acao === null && comando.tipo === "proposta_numero") {
+    const r = await propostaDaNova(atual, comando.numero, agora);
+    await responder(r.texto, r.botoes);
   } else if (acao === null && comando.tipo === "saudacao") {
     resumoFeito = true;
-    if (!(await enviarResumoAtrasado(atual, agora))) await responder(await respostaLocal(atual, agora, false));
+    novasNoResumo = await enviarResumoAtrasado(atual, agora);
+    if (!novasNoResumo) await responder(await respostaLocal(atual, agora, false));
   } else if (acao && (acao.tipo === "participar" || acao.tipo === "atribuir" || acao.tipo === "descartar")) {
     await responder(await executarAcao(atual, acao));
   } else if (confirmar) {
@@ -334,7 +372,12 @@ async function tratar(msg: MensagemRecebida, agora: Date): Promise<void> {
   }
 
   // Primeira mensagem do dia com o resumo das 7h pulado (janela fechada): o resumo do dia sai agora, uma vez só.
-  if (!resumoFeito && comando.tipo !== "parar") await enviarResumoAtrasado(atual, agora);
+  if (!resumoFeito && comando.tipo !== "parar") novasNoResumo = await enviarResumoAtrasado(atual, agora);
+
+  // O que há de novo desde o último aviso: ao reabrir a janela, na saudação e no "continuar recebendo".
+  const pediuNovas = comando.tipo === "mais" || comando.tipo === "ver" || comando.tipo === "proposta_numero";
+  const querNovas = reabriu || comando.tipo === "saudacao" || continuar;
+  if (querNovas && !novasNoResumo && !pediuNovas && atual.avisoWhatsapp && comando.tipo !== "parar") await enviarNovasAoResponder(atual, agora);
 
   // Só o prazo urgente que ficou na fila sai agora; o resto espera o resumo das 7h.
   if (atual.avisoWhatsapp) await enviarFila(atual, agora);

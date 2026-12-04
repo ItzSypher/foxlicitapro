@@ -23,7 +23,7 @@ const MAX_OBJETO = 120;
 const MAX_TITULO = 400;
 const MAX_TEXTO_WA = 4000;
 const MAX_LISTA_RESUMO = 8;
-const MAX_LISTA_MANHA = 5;
+const MAX_LISTA_MANHA = 15;
 const ETAPAS_ENCERRADAS: ReadonlyArray<string> = ["ganha", "perdida"];
 
 /* ---------- janela e horário ---------- */
@@ -462,7 +462,7 @@ export function quandoFecha(iso: string): string {
   return `${parte("day")}/${parte("month")} às ${parte("hour")}h${minuto === "00" ? "" : minuto}`;
 }
 
-function linhaDaNova(n: NovaDoRamo, posicao: number): string {
+export function linhaDaNova(n: NovaDoRamo, posicao: number): string {
   const onde = [n.municipio, n.uf].filter((p) => p !== "").join("/");
   const detalhes = [n.valor === null ? "Valor sigiloso" : reais(n.valor), onde, cortar(n.modalidade, 30)].filter((p) => p !== "");
   const fecha = `Fecha ${quandoFecha(n.dataEncerramento)}${n.bateu ? ` · Bateu: ${n.bateu}` : ""}`;
@@ -676,7 +676,7 @@ export function textoResumoManha(d: DadosResumoManha, agora: Date): ResumoManha 
   if (partes.length === 0) return { texto: "", novasMostradas: [] };
   let texto = [saudacaoDaManha(d.nome), ...partes].join("\n\n");
   // Passou de 4000: tira itens das listas em vez de cortar no meio de um título ou link.
-  while (texto.length > MAX_TEXTO_WA && reducao < MAX_LISTA_RESUMO) {
+  while (texto.length > MAX_TEXTO_WA && reducao < MAX_LISTA_MANHA) {
     reducao += 1;
     ({ partes, novasMostradas } = partesDoResumoManha(d, agora, reducao));
     texto = [saudacaoDaManha(d.nome), ...partes].join("\n\n");
@@ -809,7 +809,10 @@ export function linhaCurtaResumo(d: DadosResumoManha, agora: Date): string {
     if (daEquipe > 0) partes.push(contar(daEquipe, "movimento da equipe", "movimentos da equipe"));
   }
   if (e.meta) partes.push(metaCurta(d.disputasNaSemana, d.meta));
-  return parametroDoModelo(partes.length === 0 ? "sem pendências hoje" : partes.join(", "));
+  const linha = parametroDoModelo(partes.length === 0 ? "sem pendências hoje" : partes.join(", "));
+  // Só entra se couber inteira no parâmetro: o texto do modelo aprovado não muda e nada é cortado.
+  const comMais = `${linha}. Responda *mais* para ver todas`;
+  return e.novas && d.novas.length > 0 && comMais.length <= MAX_PARAMETRO_MODELO ? comMais : linha;
 }
 
 /* ---------- andamento do dia (15h) ---------- */
@@ -961,6 +964,12 @@ export type Comando =
   | { tipo: "propostas" }
   /** Número sozinho ("3"): escolhe da última lista de propostas */
   | { tipo: "numero"; numero: number }
+  /** "mais" / "novas": as próximas novas do ramo que a pessoa ainda não viu */
+  | { tipo: "mais" }
+  /** "ver N": ficha curta da nova N da última lista mostrada */
+  | { tipo: "ver"; numero: number }
+  /** "proposta N": rascunho da proposta da nova N da última lista mostrada */
+  | { tipo: "proposta_numero"; numero: number }
   | { tipo: "livre"; texto: string };
 
 function simplificar(texto: string): string {
@@ -974,6 +983,8 @@ function simplificar(texto: string): string {
 }
 
 const PEDIDO_GERAR = /^gerar(?:\s+(?:a\s+)?proposta)?(?:\s+(?:n\s*)?(\d{1,2}))?$/;
+const PEDIDO_VER = /^ver\s+(?:n[º°o.]?\s*|#)?(\d{1,2})$/;
+const PEDIDO_PROPOSTA_N = /^proposta\s+(?:n[º°o.]?\s*|#)?(\d{1,2})$/;
 const SAUDACOES: ReadonlySet<string> = new Set(["oi", "oii", "ola", "alo", "opa", "bom dia", "boa tarde", "boa noite", "ok"]);
 
 const PEDIDO_ANALISAR = /^(?:analisar|analisa|analise|adicionar|adiciona)(?:\s|$)/;
@@ -994,6 +1005,10 @@ export function lerComando(texto: string): Comando {
   if (ativar?.[1]) return { tipo: "ativar", codigo: ativar[1].toUpperCase() };
   const gerar = PEDIDO_GERAR.exec(limpo);
   if (gerar) return { tipo: "gerar", numero: gerar[1] === undefined ? null : Number(gerar[1]) };
+  const ver = PEDIDO_VER.exec(limpo);
+  if (ver?.[1]) return { tipo: "ver", numero: Number(ver[1]) };
+  const propostaN = PEDIDO_PROPOSTA_N.exec(limpo);
+  if (propostaN?.[1]) return { tipo: "proposta_numero", numero: Number(propostaN[1]) };
   if (SAUDACOES.has(limpo)) return { tipo: "saudacao" };
   const numero = lerNumeroEscolhido(limpo);
   if (numero !== null) return { tipo: "numero", numero };
@@ -1003,6 +1018,12 @@ export function lerComando(texto: string): Comando {
     case "minhas propostas":
     case "ver propostas":
       return { tipo: "propostas" };
+    case "mais":
+    case "ver mais":
+    case "novas":
+    case "ver novas":
+    case "novidades":
+      return { tipo: "mais" };
     case "resumo":
     case "ver resumo":
       return { tipo: "ver_resumo" };

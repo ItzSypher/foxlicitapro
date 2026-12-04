@@ -67,7 +67,7 @@ function textoFalhas(falhas: ReadonlyArray<ModalidadeId>): string | null {
   return null;
 }
 
-type ChaveParametro = "uf" | "modalidade" | "ordem" | "vmin" | "vmax" | "fonte" | "ramo" | "caixa" | "caixaMax" | "ver" | "pagina" | "aba" | "q" | "pc" | "por";
+type ChaveParametro = "uf" | "modalidade" | "ordem" | "vmin" | "vmax" | "fonte" | "ramo" | "caixa" | "caixaMax" | "novas" | "ver" | "pagina" | "aba" | "q" | "pc" | "por";
 
 const ATRASO_BUSCA_MS = 300;
 
@@ -289,6 +289,7 @@ export function RadarView({
       ["ramo", null],
       ["caixa", null],
       ["caixaMax", null],
+      ["novas", null],
       ["pagina", null],
     ]);
   }, [navegar]);
@@ -329,6 +330,16 @@ export function RadarView({
     (ligado: boolean) => {
       navegar([
         ["ramo", ligado ? "1" : "0"],
+        ["pagina", null],
+      ]);
+    },
+    [navegar],
+  );
+
+  const mudarSoNovas = useCallback(
+    (ligado: boolean) => {
+      navegar([
+        ["novas", ligado ? "1" : null],
         ["pagina", null],
       ]);
     },
@@ -575,6 +586,8 @@ export function RadarView({
                 onFontes={mudarFontes}
                 onTudoDoRamo={mudarTudoDoRamo}
                 onPoucoCaixa={mudarPoucoCaixa}
+                totalNovas={dados.totalNovas}
+                onSoNovas={mudarSoNovas}
                 onCaixaMax={mudarCaixaMax}
                 onModalidade={(valor: FiltroModalidade) =>
                   mudarFiltro("modalidade", valor, FILTROS_PADRAO.modalidade)
@@ -642,6 +655,7 @@ export function RadarView({
                         item={item}
                         indice={indice}
                         agoraInicial={agoraInicial}
+                        novasDesde={dados.novasDesde}
                         motivos={dados.motivos[item.id]}
                         propostaProntaId={dados.prontas[item.id]}
                         onAbrir={abrirDetalhe}
@@ -667,6 +681,7 @@ export function RadarView({
                           item={item}
                           indice={indice}
                           agoraInicial={agoraInicial}
+                          novasDesde={dados.novasDesde}
                           motivos={dados.motivos[item.id]}
                           onAbrir={abrirDetalhe}
                         />

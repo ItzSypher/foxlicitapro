@@ -15,6 +15,8 @@ import {
   type ItemAlerta,
 } from "@/core/whatsapp-alertas";
 import { resultadoDaProposta } from "@/core/proposta-custo";
+import { chaveDeNumeroControle } from "@/core/proposta";
+import { adicionarChave } from "@/lib/adicionar-pelo-link";
 import { lerComissaoDoItemPipeline } from "@/db/fluxo-caixa";
 import { estaAprovada } from "@/core/revisao";
 import type { ItemPipeline } from "@/components/pipeline/tipos";
@@ -209,7 +211,7 @@ export async function gerarPropostaPeloWhatsapp(
   const sessao = sessaoDe(v);
   if (sessao === null) return { texto: "Seu perfil não pode gerar propostas." };
 
-  const pipeline = await listarPipeline(v.empresaId);
+  let pipeline = await listarPipeline(v.empresaId);
   let itemId: string | undefined;
   if ("itemId" in alvo) {
     itemId = alvo.itemId;
@@ -217,6 +219,14 @@ export async function gerarPropostaPeloWhatsapp(
     if (alvo.numero === null) return { texto: "Qual proposta? Mande *gerar 1*, *gerar 2*... conforme a lista do resumo." };
     itemId = (await itensDoDia(v, pipeline, agora))[alvo.numero - 1];
     if (itemId === undefined) return { texto: `Não achei a proposta ${alvo.numero} na lista de hoje. Mande *prazos* para ver o que fecha.` };
+  }
+  // Licitação do Radar ("proposta N" das novas) que ainda não está no Pipeline: entra primeiro.
+  const chave = pipeline.some((i) => i.id === itemId) ? null : chaveDeNumeroControle(itemId);
+  if (chave !== null) {
+    if (!permitido(v, "mover_pipeline")) return { texto: "Seu perfil não pode mexer no pipeline." };
+    const r = await adicionarChave(v.empresaId, v.usuarioId, chave);
+    if (!r.ok) return { texto: `⚠️ ${r.erro}` };
+    pipeline = await listarPipeline(v.empresaId);
   }
   const item = pipeline.find((i) => i.id === itemId);
   if (!item) return { texto: "Não encontrei esse item no pipeline." };

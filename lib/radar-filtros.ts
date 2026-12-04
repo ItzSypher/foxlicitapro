@@ -23,6 +23,8 @@ export interface Filtros {
   poucoCaixa: boolean;
   /** "Caixa até R$ X": máximo do caixa estimado antes de receber (?caixaMax=5000); null não limita. Sem estimativa, não passa. */
   caixaMax: number | null;
+  /** "Só novas": publicadas desde a última visita à tela (?novas=1) */
+  soNovas: boolean;
 }
 
 export type Visao = "cards" | "lista";
@@ -69,6 +71,7 @@ export const FILTROS_PADRAO: Filtros = {
   tudoDoRamo: null,
   poucoCaixa: false,
   caixaMax: null,
+  soNovas: false,
 };
 
 /** Valores prontos do seletor "Caixa até", em reais. */
@@ -138,6 +141,7 @@ export function lerFiltros(params: { get(nome: string): string | null }): Filtro
     tudoDoRamo: ramo === "1" ? true : ramo === "0" ? false : null,
     poucoCaixa: params.get("caixa") === "1",
     caixaMax: lerValor(params.get("caixaMax")),
+    soNovas: params.get("novas") === "1",
   };
 }
 
@@ -269,6 +273,7 @@ export function contarFiltrosAtivos(filtros: Filtros, contarOrdem = true): numbe
   if (filtros.tudoDoRamo !== null) n += 1;
   if (filtros.poucoCaixa) n += 1;
   if (filtros.caixaMax !== null) n += 1;
+  if (filtros.soNovas) n += 1;
   if (filtros.modalidade !== FILTROS_PADRAO.modalidade) n += 1;
   if (contarOrdem && filtros.ordem !== FILTROS_PADRAO.ordem) n += 1;
   return n;

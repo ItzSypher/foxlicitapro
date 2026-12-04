@@ -4,6 +4,7 @@ import { memo } from "react";
 import type { OportunidadeComScore } from "@/core/types";
 import { resumirObjeto } from "@/core/objeto";
 import { formatarMoedaCurta } from "@/lib/formato";
+import { ehNovaDesde } from "@/core/novidade";
 import { nomeModalidade } from "@/lib/radar-filtros";
 import { cn } from "@/lib/utils";
 import { DicaNota } from "./dicas";
@@ -12,6 +13,7 @@ import { AlertaDoScore, Motivos } from "./motivos";
 import { usePrazo } from "./prazo";
 import { SelosCaixa } from "./selos-caixa";
 import { SeloFonte } from "./selo-fonte";
+import { SeloNova } from "./selos-vivos";
 
 /** Colunas da lista no desktop: nota | objeto | modalidade | valor | prazo. */
 const COLUNAS = "md:grid-cols-[96px_minmax(0,1fr)_88px_128px_112px]";
@@ -39,12 +41,14 @@ interface Props {
   item: OportunidadeComScore;
   indice: number;
   agoraInicial: number;
+  /** Marco do "Novo" (ms) */
+  novasDesde: number;
   /** Por que a oportunidade combina com o perfil (aba "Para você") */
   motivos?: ReadonlyArray<string>;
   onAbrir: (item: OportunidadeComScore) => void;
 }
 
-function LinhaOportunidadeBase({ item, indice, agoraInicial, motivos, onAbrir }: Props) {
+function LinhaOportunidadeBase({ item, indice, agoraInicial, novasDesde, motivos, onAbrir }: Props) {
   const { contagem, curto, encerrada, menosDe24h } = usePrazo(item.dataEncerramento, agoraInicial);
   const valor = item.valorEstimado === null ? "Sigiloso" : formatarMoedaCurta(item.valorEstimado);
   const prazoDesktop = menosDe24h ? contagem : encerrada ? "Encerrada" : `Fecha em ${curto}`;
@@ -95,6 +99,7 @@ function LinhaOportunidadeBase({ item, indice, agoraInicial, motivos, onAbrir }:
           <span className="text-ink">{valor}</span> ·{" "}
           <span className={menosDe24h ? "text-negative" : undefined}>{prazoTelefone}</span>
         </span>
+        {ehNovaDesde(item.dataPublicacao, novasDesde, agoraInicial) ? <SeloNova className="self-start" /> : null}
         <SelosCaixa oportunidade={item} className="mt-0.5" />
         {motivos && motivos.length > 0 ? <Motivos motivos={motivos.slice(0, 1)} className="mt-0.5" /> : null}
         <AlertaDoScore score={item.score} />

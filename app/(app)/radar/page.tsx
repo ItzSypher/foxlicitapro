@@ -6,7 +6,9 @@ import { RadarComPipeline } from "@/components/pipeline/radar-com-pipeline";
 import { ufsDeColeta } from "@/core/areas";
 import type { Deserta } from "@/core/desertas";
 import { propostaProntaLigada } from "@/core/propostas-prontas";
+import { chaveVisitaRadar, visitaDoRadar } from "@/core/novidade";
 import { listarDesertas } from "@/db/desertas";
+import { gravarConfig, lerConfig } from "@/db/whatsapp";
 import { propostasProntasDasCompras } from "@/db/propostas-prontas";
 import { temPermissao } from "@/core/permissoes";
 import { carregarPainelMeta } from "@/db/meta";
@@ -47,7 +49,7 @@ export default async function RadarPage({ searchParams }: { searchParams: Promis
   const sessao = await exigirSessao();
   const [preferencias, perfil] = await Promise.all([lerPreferencias(sessao.empresaId), perfilAtual()]);
   const limites: LimitesCaixa = { capitalMaximo: preferencias.capitalMaximo, diasMaximosParado: preferencias.diasMaximosParado };
-  const [respostaBruta, ids, travados, palavras, resumoPipe, meta, desertas, descartados] = await Promise.all([
+  const [respostaBruta, ids, travados, palavras, resumoPipe, meta, desertas, descartados, visitaGuardada] = await Promise.all([
     obterRadar(frente, limites, perfil).catch((): RespostaRadar | null => null),
     idsNoPipeline(sessao.empresaId).catch((): Set<string> => new Set()),
     itensTravadosNoPipeline(sessao.empresaId).catch((): Map<string, string> => new Map()),
@@ -62,7 +64,12 @@ export default async function RadarPage({ searchParams }: { searchParams: Promis
       : Promise.resolve<Deserta[]>([]),
     // "Não gostei" da empresa; se falhar, o Radar mostra tudo.
     idsDescartados(sessao.empresaId).catch((): Set<string> => new Set()),
+    // Última visita da pessoa a esta tela (marco do "Novo"); se falhar, vale "últimas 24 h".
+    lerConfig(chaveVisitaRadar(sessao.usuarioId)).catch((): null => null),
   ]);
+  const agoraMs = new Date().getTime();
+  const visita = visitaDoRadar(visitaGuardada, agoraMs);
+  await gravarConfig(chaveVisitaRadar(sessao.usuarioId), JSON.stringify(visita.gravar)).catch(() => undefined);
   const resposta: RespostaRadar | null =
     respostaBruta && descartados.size > 0
       ? { ...respostaBruta, oportunidades: respostaBruta.oportunidades.filter((o) => !descartados.has(o.id)) }
@@ -84,6 +91,7 @@ export default async function RadarPage({ searchParams }: { searchParams: Promis
         preferencias,
         perfil,
         desertas,
+        novasDesde: visita.desde,
       })
     : null;
   // Selo "Proposta pronta": uma consulta só, para as oportunidades da página (quando o assistente está ligado).

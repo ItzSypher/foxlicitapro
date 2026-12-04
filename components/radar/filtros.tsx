@@ -238,6 +238,10 @@ interface Props {
   onTudoDoRamo: (valor: boolean) => void;
   /** Liga ou desliga o filtro "Pouco caixa" (só nível de caixa baixo) */
   onPoucoCaixa: (valor: boolean) => void;
+  /** Quantas licitações novas (desde a última visita) há com os filtros atuais */
+  totalNovas: number;
+  /** Liga ou desliga o filtro "Só novas" */
+  onSoNovas: (valor: boolean) => void;
   /** Define o "Caixa até R$ X"; null tira o limite */
   onCaixaMax: (valor: number | null) => void;
   onLimparPainel: () => void;
@@ -273,6 +277,8 @@ export function BarraFiltros({
   onFontes,
   onTudoDoRamo,
   onPoucoCaixa,
+  totalNovas,
+  onSoNovas,
   onCaixaMax,
   onLimparPainel,
 }: Props) {
@@ -300,6 +306,11 @@ export function BarraFiltros({
       </div>
 
       <div className="flex min-w-0 items-center gap-2 max-md:hidden lg:contents">
+        <Chip ativo={filtros.soNovas} aoAlternar={() => onSoNovas(!filtros.soNovas)}>
+          Só novas
+          <ContagemDoChip ativo={filtros.soNovas} valor={totalNovas} />
+        </Chip>
+
         <Chip ativo={filtros.poucoCaixa} aoAlternar={() => onPoucoCaixa(!filtros.poucoCaixa)}>
           Pouco caixa
         </Chip>
@@ -442,6 +453,13 @@ export function BarraFiltros({
                 ))}
               </div>
             </GrupoDoPainel>
+
+            <Interruptor
+              rotulo="Só novas"
+              descricao="Mostra só o que foi publicado no PNCP desde a sua última visita a esta tela."
+              checked={filtros.soNovas}
+              onChange={(e) => onSoNovas(e.target.checked)}
+            />
 
             <Interruptor
               rotulo="Pouco caixa"

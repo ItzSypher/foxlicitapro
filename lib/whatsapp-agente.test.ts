@@ -31,6 +31,12 @@ const m = vi.hoisted(() => ({
   enviarAndamentoCompleto: vi.fn(),
   gerarPropostaPeloWhatsapp: vi.fn(),
   aprovarPropostaPeloWhatsapp: vi.fn(),
+  enviarNovasAoResponder: vi.fn(),
+  maisNovas: vi.fn(),
+  fichaDaNova: vi.fn(),
+  propostaDaNova: vi.fn(),
+  contextoDeNovas: vi.fn(),
+  descartar: vi.fn(),
 }));
 
 vi.mock("@/db/whatsapp", () => ({
@@ -59,6 +65,14 @@ vi.mock("@/lib/whatsapp-propostas", () => ({
   gerarPropostaPeloWhatsapp: m.gerarPropostaPeloWhatsapp,
   aprovarPropostaPeloWhatsapp: m.aprovarPropostaPeloWhatsapp,
 }));
+vi.mock("@/lib/whatsapp-novas", () => ({
+  enviarNovasAoResponder: m.enviarNovasAoResponder,
+  maisNovas: m.maisNovas,
+  fichaDaNova: m.fichaDaNova,
+  propostaDaNova: m.propostaDaNova,
+  contextoDeNovas: m.contextoDeNovas,
+}));
+vi.mock("@/db/descartes", () => ({ descartar: m.descartar }));
 vi.mock("@/lib/zernio", () => ({ enviarTexto: m.enviarTexto, mostrarDigitando: m.mostrarDigitando }));
 vi.mock("@/lib/gemini", () => ({ gerarTexto: m.gerarTexto, assistenteDisponivel: m.assistenteDisponivel }));
 vi.mock("@/lib/assistente/limite", () => ({ registrarMensagem: m.registrarMensagem }));
@@ -115,6 +129,8 @@ beforeEach(() => {
   m.enviarResumoAtrasado.mockResolvedValue(false);
   m.enviarResumoCompleto.mockResolvedValue(true);
   m.enviarAndamentoCompleto.mockResolvedValue(true);
+  m.enviarNovasAoResponder.mockResolvedValue(false);
+  m.contextoDeNovas.mockResolvedValue("");
 });
 
 describe("processarMensagem", () => {
@@ -352,5 +368,70 @@ describe("botões dos modelos (Ver resumo e Ver andamento)", () => {
     m.enviarResumoCompleto.mockResolvedValue(false);
     await processarMensagem(mensagem("Ver resumo", "ver_resumo"), AGORA);
     expect(textosEnviados()[0]).toContain("não tenho novidades");
+  });
+  describe("novas do ramo", () => {
+    const ID = "12345678000199-1-000123/2025";
+
+    it("mais, ver N e proposta N chamam a lista de novas e respondem com o texto e os botões", async () => {
+      m.maisNovas.mockResolvedValue({ texto: "lista" });
+      m.fichaDaNova.mockResolvedValue({ texto: "ficha", botoes: [{ titulo: "Participar", payload: `part:${ID}` }] });
+      m.propostaDaNova.mockResolvedValue({ texto: "rascunho" });
+      await processarMensagem(mensagem("mais"), AGORA);
+      await processarMensagem(mensagem("ver 2"), AGORA);
+      await processarMensagem(mensagem("proposta 3"), AGORA);
+      expect(m.maisNovas).toHaveBeenCalledTimes(1);
+      expect(m.fichaDaNova).toHaveBeenCalledWith(expect.objectContaining({ usuarioId: "u1" }), 2, AGORA);
+      expect(m.propostaDaNova).toHaveBeenCalledWith(expect.objectContaining({ usuarioId: "u1" }), 3, AGORA);
+      expect(textosEnviados()).toEqual(["lista", "ficha", "rascunho"]);
+      expect(m.enviarParaPessoa.mock.calls[1]?.[3]).toMatchObject({ botoes: [{ titulo: "Participar" }] });
+      expect(m.enviarNovasAoResponder).not.toHaveBeenCalled();
+    });
+
+    it("mensagem que reabre a janela de 24 h traz as novas desde o último aviso", async () => {
+      m.lerVinculoPorNumero.mockResolvedValue(vinculo({ ultimaEntrada: new Date("2026-11-14T15:00:00Z") }));
+      await processarMensagem(mensagem("bom dia, tudo bem com vocês?"), AGORA);
+      expect(m.enviarNovasAoResponder).toHaveBeenCalledTimes(1);
+    });
+
+    it("saudação e continuar recebendo também; mensagem com a janela aberta não", async () => {
+      m.lerVinculoPorNumero.mockResolvedValue(vinculo({ ultimaEntrada: new Date("2026-11-16T14:00:00Z") }));
+      await processarMensagem(mensagem("oi"), AGORA);
+      await processarMensagem(mensagem("", "continuar"), AGORA);
+      expect(m.enviarNovasAoResponder).toHaveBeenCalledTimes(2);
+      m.enviarNovasAoResponder.mockClear();
+      await processarMensagem(mensagem("pipeline"), AGORA);
+      expect(m.enviarNovasAoResponder).not.toHaveBeenCalled();
+    });
+
+    it("se o resumo enviado agora já trouxe as novas, não repete", async () => {
+      m.lerVinculoPorNumero.mockResolvedValue(vinculo({ ultimaEntrada: new Date("2026-11-14T15:00:00Z") }));
+      m.enviarResumoAtrasado.mockResolvedValue(true);
+      await processarMensagem(mensagem("oi"), AGORA);
+      expect(m.enviarNovasAoResponder).not.toHaveBeenCalled();
+    });
+
+    it("botão Participar de uma nova fora do Pipeline põe no Pipeline em Analisando", async () => {
+      m.adicionarChave.mockResolvedValue({ ok: true, jaEstava: false, titulo: "Toner", etapa: "radar", rotuloEtapa: "Radar", href: "/x" });
+      await processarMensagem(mensagem("", `part:${ID}`), AGORA);
+      expect(m.adicionarChave).toHaveBeenCalledWith("emp1", "u1", { cnpj: "12345678000199", ano: 2025, sequencial: 123 });
+      expect(m.moverItem).toHaveBeenCalledWith("emp1", ID, "analisando", undefined, "u1");
+      expect(textosEnviados()[0]).toContain("Toner");
+    });
+
+    it("botão Descartar de uma nova fora do Pipeline tira do Radar", async () => {
+      await processarMensagem(mensagem("", `desc:${ID}`), AGORA);
+      expect(m.descartar).toHaveBeenCalledWith("emp1", "u1", ID, "");
+      expect(m.moverItem).not.toHaveBeenCalled();
+      expect(textosEnviados()[0]).toContain("Radar");
+    });
+
+    it("texto livre leva as novas no contexto do assistente e aceita resposta de até 8 linhas", async () => {
+      m.contextoDeNovas.mockResolvedValue("Novas do Radar: 1. toner");
+      m.gerarTexto.mockResolvedValue("ok");
+      await processarMensagem(mensagem("o que tem de novo para a gente?"), AGORA);
+      const chamada = m.gerarTexto.mock.calls[0]?.[0] as { sistema: string };
+      expect(chamada.sistema).toContain("Novas do Radar: 1. toner");
+      expect(chamada.sistema).toContain("No máximo 8 linhas");
+    });
   });
 });

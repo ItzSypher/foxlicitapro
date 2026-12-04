@@ -36,7 +36,9 @@ import {
   type PropostaDoDia,
   type VencidasDaSemana,
 } from "@/core/whatsapp-alertas";
+import { chaveListaNovas, serializarListaNovas } from "@/core/whatsapp-novas";
 import { listarPessoasDeAviso } from "@/db/avisos";
+import { idsDescartados } from "@/db/descartes";
 import { lerEmpresa, listarIdsEmpresasAtivas } from "@/db/empresas";
 import { lerGanhosDaSemana, lerMetaDisputas } from "@/db/meta";
 import { listarPipeline } from "@/db/pipeline";
@@ -73,7 +75,7 @@ const MS_HORA = 3_600_000;
 const HORA_RESUMO = 7;
 export const HORA_ANDAMENTO = 15;
 const BASE_PADRAO = "https://licitapro.foxtisolutions.com.br";
-const RECOMENDADAS_POR_FRENTE = 20;
+const RECOMENDADAS_POR_FRENTE = 40;
 const MAX_TERMOS_BATEU = 2;
 const MAX_DESCRICAO_BATEU = 45;
 const MAX_NOME_EMPRESA = 30;
@@ -133,7 +135,12 @@ function oQueBateu(o: OportunidadeComScore, perfil: PerfilEmpresa, motivoReserva
 
 /** Recomendadas do Radar, das duas frentes, fora do pipeline e ainda abertas, da mais indicada para a menos. */
 async function novasDoRamo(empresaId: string, idsNoPipeline: ReadonlySet<string>, agora: Date): Promise<NovaDoRamo[]> {
-  const [perfil, preferencias] = await Promise.all([lerEmpresa(empresaId), lerPreferencias(empresaId)]);
+  const [perfil, preferencias, descartadas] = await Promise.all([
+    lerEmpresa(empresaId),
+    lerPreferencias(empresaId),
+    // "Não gostei" (tela ou WhatsApp): não volta nas novas; se a leitura falhar, nada é tirado.
+    idsDescartados(empresaId).catch((): Set<string> => new Set()),
+  ]);
   if (!perfil) return [];
   const [servicos, produtos] = await Promise.all([
     obterRadar("servicos", undefined, perfil),
@@ -147,7 +154,7 @@ async function novasDoRamo(empresaId: string, idsNoPipeline: ReadonlySet<string>
   const novas: NovaDoRamo[] = [];
   for (const r of recomendadas) {
     const o = r.item;
-    if (vistos.has(o.id) || idsNoPipeline.has(o.id)) continue;
+    if (vistos.has(o.id) || idsNoPipeline.has(o.id) || descartadas.has(o.id)) continue;
     vistos.add(o.id);
     const fim = new Date(o.dataEncerramento).getTime();
     if (Number.isNaN(fim) || fim <= agora.getTime()) continue;
@@ -384,6 +391,28 @@ async function novasDaPessoa(ctx: ContextoResumo, v: VinculoWa): Promise<NovaDoR
   return todas.filter((n) => !jaVistas.has(chaveDaNova(n.id)));
 }
 
+/**
+ * Novas do Radar que a pessoa ainda não viu, sem olhar o que ela escolheu receber (quem pede "mais" quer ver).
+ * Ordem: da mais indicada para a menos. Nunca lança.
+ */
+export async function novasNaoVistas(v: VinculoWa, agora: Date): Promise<NovaDoRamo[]> {
+  try {
+    const pipeline = await listarPipeline(v.empresaId);
+    const ctx = contextoDaEmpresa(v.empresaId, pipeline.map(itemDeAlerta), agora);
+    const todas = await ctx.novas();
+    const jaVistas = await chavesRegistradas(v.usuarioId, todas.map((n) => chaveDaNova(n.id)));
+    return todas.filter((n) => !jaVistas.has(chaveDaNova(n.id)));
+  } catch (e) {
+    console.error("[whatsapp] novas:", mensagemDe(e));
+    return [];
+  }
+}
+
+/** Marca estas novas como vistas por esta pessoa: não voltam no resumo nem em "mais". */
+export async function registrarNovasVistas(v: VinculoWa, novas: ReadonlyArray<NovaDoRamo>, agora: Date): Promise<void> {
+  await registrarEnviados(v.empresaId, registroDeNovas(v.usuarioId, novas, novas.map((n) => n.id)), agora);
+}
+
 async function dadosDoResumo(
   ctx: ContextoResumo,
   v: VinculoWa,
@@ -449,11 +478,16 @@ async function enviarResumoDaPessoa(
 
   let texto: string;
   const registros: Array<{ empresaId: string; alertas: AlertaWa[] }> = [];
+  /** Quantas novas do começo da lista saíram no texto (só com uma empresa): "mais" continua daí. */
+  let novasNoTexto = 0;
   const cobertos = new Set(propria.itens.map((i) => i.id));
   if (extras.length === 0) {
     const resumo = textoResumoManha(dadosProprios, agora);
     texto = resumo.texto;
     registros.push({ empresaId, alertas: registroDeNovas(v.usuarioId, suasNovas, resumo.novasMostradas) });
+    const vistas = new Set(resumo.novasMostradas);
+    const primeiraFora = suasNovas.findIndex((n) => !vistas.has(n.id));
+    novasNoTexto = primeiraFora === -1 ? suasNovas.length : primeiraFora;
   } else {
     const proprias = partesDoResumoManha(dadosProprios, agora);
     const nomeProprio = (await nomeCurtoDaEmpresa(empresaId, cache)) ?? "Sua empresa";
@@ -488,6 +522,12 @@ async function enviarResumoDaPessoa(
   await gravarConfig(`manha:${v.usuarioId}:${dia}`, agora.toISOString());
   if (doDia.length > 0) await gravarConfig(chavePropostasDoDia(v.usuarioId, dia), JSON.stringify(doDia.map((p) => p.itemId)));
   for (const r of registros) await registrarEnviados(r.empresaId, r.alertas, agora);
+  // Guarda a lista para "mais", "ver N" e "proposta N" (a numeração segue a do resumo).
+  if (suasNovas.length > 0 && extras.length === 0) {
+    await gravarConfig(chaveListaNovas(v.usuarioId), serializarListaNovas(suasNovas, novasNoTexto, agora)).catch((e: unknown) => {
+      console.error("[whatsapp] lista de novas:", mensagemDe(e));
+    });
+  }
   // Prazo urgente que ficou na fila e ainda vale está na parte "Fecham em 48 h": sai da fila junto com os avisos.
   const prazosDaFila = e.fechando ? fila.filter((p) => TIPOS_DE_PRAZO.has(p.tipo) && p.itemId !== null && cobertos.has(p.itemId)) : [];
   const dados = [...pendentes, ...prazosDaFila];

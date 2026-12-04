@@ -22,6 +22,8 @@ interface Props {
   item: OportunidadeComScore;
   indice: number;
   agoraInicial: number;
+  /** Marco do "Novo" (ms) */
+  novasDesde: number;
   /** Por que a oportunidade combina com o perfil (aba "Para você") */
   motivos?: ReadonlyArray<string>;
   /** Id do rascunho que o assistente montou para esta oportunidade; mostra o selo "Proposta pronta" */
@@ -66,7 +68,7 @@ function BotaoNaoGostei({ item, onNaoGostei }: { item: OportunidadeComScore; onN
   );
 }
 
-function CardOportunidadeBase({ item, indice, agoraInicial, motivos, propostaProntaId, onAbrir, onNaoGostei }: Props) {
+function CardOportunidadeBase({ item, indice, agoraInicial, novasDesde, motivos, propostaProntaId, onAbrir, onNaoGostei }: Props) {
   const cor = TEXTO_FAIXA[item.score.faixa];
   const faixaBadges = useFaixaRolavel<HTMLDivElement>();
   const objeto = resumirObjeto(item.objeto);
@@ -103,6 +105,7 @@ function CardOportunidadeBase({ item, indice, agoraInicial, motivos, propostaPro
             dataPublicacao={item.dataPublicacao}
             dataEncerramento={item.dataEncerramento}
             agoraInicial={agoraInicial}
+            novasDesde={novasDesde}
             className="shrink-0 flex-nowrap"
           />
           {item.score.foco !== undefined ? (
@@ -174,6 +177,7 @@ function CardOportunidadeBase({ item, indice, agoraInicial, motivos, propostaPro
           dataPublicacao={item.dataPublicacao}
           dataEncerramento={item.dataEncerramento}
           agoraInicial={agoraInicial}
+          novasDesde={novasDesde}
         />
 
         <span className="flex flex-wrap items-center gap-1.5">

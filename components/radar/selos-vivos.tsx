@@ -1,14 +1,8 @@
 "use client";
 
-import { MS_DIA } from "@/lib/formato";
+import { ehNovaDesde } from "@/core/novidade";
 import { cn } from "@/lib/utils";
 import { usePrazo } from "./prazo";
-
-/** Publicada há menos de 24 h (com 1 h de folga para o relógio do órgão). */
-export function ehNova(dataPublicacao: string | null | undefined, agora: number): boolean {
-  const idade = agora - Date.parse(dataPublicacao ?? "");
-  return !Number.isNaN(idade) && idade >= -3_600_000 && idade < MS_DIA;
-}
 
 /** Ponto com um anel que se abre devagar. Sem movimento no aparelho, fica só o ponto. */
 export function PontoVivo({ className }: { className: string }) {
@@ -31,22 +25,29 @@ interface Props {
   dataPublicacao: string | null | undefined;
   dataEncerramento: string;
   agoraInicial: number;
+  /** Marco do "Novo" (ms): a visita anterior da pessoa à tela */
+  novasDesde: number;
   className?: string;
 }
 
-/** Selos do card: "Nova" (publicada nas últimas 24 h) e "Fecha hoje" (encerra em menos de 24 h). Sem nenhum dos dois, não renderiza. */
-export function SelosVivos({ dataPublicacao, dataEncerramento, agoraInicial, className }: Props) {
+/** Selo "Nova"; sozinho, para a linha da lista. */
+export function SeloNova({ className }: { className?: string }) {
+  return (
+    <span className={cn(BASE, "bg-pill-pos-bg text-pill-pos-fg", className)}>
+      <PontoVivo className="bg-positive" />
+      Nova
+    </span>
+  );
+}
+
+/** Selos do card: "Nova" (publicada desde a última visita) e "Fecha hoje" (encerra em menos de 24 h). Sem nenhum dos dois, não renderiza. */
+export function SelosVivos({ dataPublicacao, dataEncerramento, agoraInicial, novasDesde, className }: Props) {
   const { menosDe24h } = usePrazo(dataEncerramento, agoraInicial);
-  const nova = ehNova(dataPublicacao, agoraInicial);
+  const nova = ehNovaDesde(dataPublicacao, novasDesde, agoraInicial);
   if (!nova && !menosDe24h) return null;
   return (
     <span className={cn("flex flex-wrap items-center gap-1.5", className)}>
-      {nova ? (
-        <span className={cn(BASE, "bg-pill-pos-bg text-pill-pos-fg")}>
-          <PontoVivo className="bg-positive" />
-          Nova
-        </span>
-      ) : null}
+      {nova ? <SeloNova /> : null}
       {menosDe24h ? (
         <span className={cn(BASE, "bg-pill-warn-bg text-pill-warn-fg")}>
           <PontoVivo className="bg-warning" />
