@@ -7,7 +7,12 @@
     "build": "next build",
     "start": "next start",
     "lint": "eslint",
+    "lint:typed": "eslint . --config eslint.typed.config.mjs",
+    "typecheck": "tsc --noEmit",
     "test": "vitest run",
+    "test:unidade": "vitest run --project unidade",
+    "quality:self-check": "node scripts/quality/verify.mjs",
+    "check": "npm run lint && npm run lint:typed && npm run typecheck && npm run test:unidade && npm run quality:self-check",
     "db:migrar": "node scripts/migrar.mjs"
   },
   "dependencies": {

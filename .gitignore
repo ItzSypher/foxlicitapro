@@ -51,3 +51,6 @@ entregas/
 
 .impeccable/config.local.json
 .impeccable/review/
+
+# grafo do código (gerado)
+graphify-out/
